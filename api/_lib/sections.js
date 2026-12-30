@@ -139,18 +139,38 @@ export const DETAIL_BLOCK_TYPES = Object.keys(BLOCK_ARRAYS);
 
 // "layout": "caseStudy" is a single scrolling page: findings and charts instead of tabs.
 const CHART_TYPES = new Set(["bars", "split", "units"]);
-const CASE_LISTS = ["facts", "metrics", "recommendation", "method", "limitations", "tables", "team"];
+const SPLIT_STATUSES = new Set(["critical", "warning", "neutral", "series"]);
+const isText = (v) => typeof v === "string";
+const hasText = (x, ...keys) => isObj(x) && keys.every((k) => isText(x[k]));
+// list name -> [what every entry must be, the message when it is not]. React cannot display an object
+// where it expects text, so a wrong shape here would blank the whole page.
+const CASE_LISTS = {
+  facts: [(x) => hasText(x, "label", "value"), 'every entry needs a "label" and a "value" as text'],
+  metrics: [(x) => hasText(x, "label", "value"), 'every entry needs a "label" and a "value" as text'],
+  method: [(x) => hasText(x, "heading", "body"), 'every entry needs a "heading" and a "body"'],
+  recommendation: [isText, "every entry must be text"],
+  limitations: [isText, "every entry must be text"],
+  team: [isText, "every entry must be a name"],
+  tables: [
+    (t) => hasText(t, "title") && Array.isArray(t.headers) && t.headers.every(isText) && Array.isArray(t.rows) &&
+      t.rows.every((r) => Array.isArray(r) && r.every((c) => isText(c) || Number.isFinite(c))),
+    "every table needs a title, headers and rows of text",
+  ],
+};
 
 function validateCaseStudy(d) {
   const errors = [];
   if (!isObj(d.meta) || !isStr(d.meta.title) || !isStr(d.meta.subtitle)) errors.push("meta needs a title and a subtitle.");
   if (!isStr(d.headline)) errors.push("A case study needs a headline.");
-  for (const key of CASE_LISTS) {
-    if (d[key] !== undefined && !Array.isArray(d[key])) errors.push(`"${key}" must be a list.`);
+  for (const [key, [fits, message]] of Object.entries(CASE_LISTS)) {
+    if (d[key] === undefined) continue;
+    if (!Array.isArray(d[key])) errors.push(`"${key}" must be a list.`);
+    else if (!d[key].every(fits)) errors.push(`In "${key}", ${message}.`);
   }
-  if (Array.isArray(d.tables) && !d.tables.every((t) => isObj(t) && Array.isArray(t.headers) && Array.isArray(t.rows) && t.rows.every(Array.isArray))) {
-    errors.push("Every table needs headers and rows.");
+  for (const key of ["question", "answer"]) {
+    if (d[key] !== undefined && !isText(d[key])) errors.push(`"${key}" must be text.`);
   }
+  if (d.headings !== undefined && !(isObj(d.headings) && Object.values(d.headings).every(isText))) errors.push('"headings" must map section names to text.');
   if (d.links !== undefined && !(Array.isArray(d.links) && d.links.every((l) => isObj(l) && isStr(l.label) && /^https?:\/\//.test(l.url)))) {
     errors.push("Every link needs a label and an http(s) URL.");
   }
@@ -165,12 +185,19 @@ function validateCaseStudy(d) {
   d.findings.forEach((f, i) => {
     const at = `Finding ${i + 1}`;
     if (!isObj(f) || !isStr(f.title)) return errors.push(`${at} needs a title.`);
+    for (const key of ["body", "soWhat"]) {
+      if (f[key] !== undefined && !isText(f[key])) errors.push(`${at}: "${key}" must be text.`);
+    }
     for (const c of [f.chart, f.extraChart].filter(Boolean)) {
       if (!CHART_TYPES.has(c.type)) errors.push(`${at}: unknown chart type "${c.type}".`);
       else if (c.type === "units") {
         if (!(Number.isInteger(c.total) && c.total > 0 && c.total <= 200 && Number.isInteger(c.over) && c.over >= 0 && c.over <= c.total)) errors.push(`${at}: "total" and "over" must be whole numbers, with "over" no more than "total".`);
-      } else if (!Array.isArray(c.data) || !c.data.every((x) => isObj(x) && Number.isFinite(x.value))) {
-        errors.push(`${at}: every chart entry needs a number in "value".`);
+      } else if (!Array.isArray(c.data) || !c.data.every((x) => hasText(x, "label") && Number.isFinite(x.value))) {
+        errors.push(`${at}: every chart entry needs a "label" and a number in "value".`);
+      } else if (c.type === "split" && !c.data.every((x) => SPLIT_STATUSES.has(x.status) && x.value >= 0)) {
+        errors.push(`${at}: a split chart needs a "status" of critical, warning, neutral or series, and no negative values.`);
+      } else if (c.type === "bars" && c.data.some((x) => x.over) && !isStr(c.overLabel)) {
+        errors.push(`${at}: "overLabel" is needed when an entry is marked "over".`);
       }
     }
   });
@@ -220,26 +247,37 @@ export function sameDetailShape(a, b) {
 
 // Documentation of the detail JSON, given to Claude when it writes a detail page.
 export const PROJECT_DETAIL_SPEC = `
-The details page is ONE JSON document:
+The details page is ONE JSON document: a single scrolling case study that gives the answer first, then the evidence, then the detail.
 {
-  "meta": { "title": string, "subtitle": string, "date": "YYYY", "tabs": [tab names, 2-5 of them] },
-  "techStack": [ { "label": string, "key"?: one of react|mui|supabase|node|postgresql|python|n8n|openai|javascript } ],
-  "sidebar": [ shown only on the FIRST tab, optional. Items:
-      { "type": "techStack" }
-      { "type": "infoList", "title": string, "items": [ { "primary": string, "secondary": string } ] }
-      { "type": "statCard", "title": string, "chip": { "label": string, "color": "primary" }, "captions": [string] }
-      { "type": "chipStack", "title": string, "chips": [ { "label": string, "color": "success|primary|warning|error|info" } ] } ],
-  "tabsContent": [ one array of blocks PER TAB, same length and order as meta.tabs. Block types:
-      { "type": "textCard", "title": string, "paragraphs": [ { "text": string, "italic"?: true } ] }
-      { "type": "listCard", "title": string, "description"?: string, "items": [ { "primary": string, "secondary"?: string } ] }
-      { "type": "sectionsCard", "title": string, "sections": [ { "heading": string, "body": string } ] }
-      { "type": "gridCards", "title": string, "items": [ { "title": string, "caption": string } ] }
-      { "type": "highlightBoxes", "items": [ { "title": string, "color": "info|success|warning|error", "content": [ { "type": "paragraph", "text": string } ] } ] }
-      { "type": "dataTable", "title": string, "headers": [ { "label": string, "align"?: "center" } ], "rows": [ [string, ...] ] }
-      { "type": "teamGrid", "title": string, "members": [ { "name": string, "subtitle": string } ], "footerNote"?: string }
-  ]
+  "layout": "caseStudy",
+  "meta": { "title": project name, "subtitle": one-line description, "date": "YYYY" },
+  "headline": the main conclusion as ONE short sentence of at most 15 words (not the project name); details go in "answer",
+  "question": the question or problem the project addressed,
+  "answer": the short answer in one or two sentences, including the main caveat,
+  "links"?: [ { "label": string, "url": "https://..." } ] only URLs that appear in the materials,
+  "facts": [ { "label": string, "value": string } ] in this order: "My role", "Course" (or "Context"), "Tools", "Year".
+      Set "My role" to "" unless the materials say what the owner did; an empty value is hidden from visitors.
+  "metrics": [ 0-4 headline figures: { "value": short figure such as "92.3%", "label": what it measures } ],
+  "showcase"?: { "title": string, "blocks": [ { "type": "imageCard", "title": string, "src": string, "alt": string, "caption": string } ] }
+      only when the owner gives the image path.
+  "headings"?: { "findings"?: string, "recommendation"?: string, "limitations"?: string } one-word section names, only when
+      "Findings" would not fit (for a product concept: "Solution", "Value", "Risks").
+  "findings": [ 2-5 items: { "id": short lowercase slug, "title": the finding stated as a sentence, "body": the evidence,
+      "soWhat": why it matters, "chart"?: Chart, "extraChart"?: Chart } ],
+  "recommendation": [ strings ],
+  "method": [ { "heading": string, "body": string } ],
+  "limitations": [ strings ],
+  "tables": [ { "title": string, "headers": [string], "rows": [ [string, ...] ] } ] full results, data sources, references,
+  "team": [ names only, never emails or student numbers ]
 }
-Do NOT use the "workflowExplorer" block. Make the first tab an overview. Use only facts from the materials.
+Chart is one of:
+  { "type": "bars", "title": string, "unit": "%" or "" etc., "data": [ { "label": string, "value": number, "over"?: true } ],
+    "reference"?: { "value": number, "label": string }, "overLabel"?: string (required if any entry has "over") }
+  { "type": "split", "title": string, "data": [ { "label": string, "value": number, "status": "critical|warning|neutral|series" } ] }
+  { "type": "units", "title": string, "total": whole number up to 200, "over": whole number, "overLabel": string, "restLabel": string }
+Chart values must be numbers stated in the materials. Compare only like with like, and leave the chart out when there are no figures.
+Use [] for a list the materials say nothing about; that section is then hidden. Never fill a section with guesses.
+When translating, never change "layout", "id", "type", "status", "url" or "src".
 `.trim();
 
 // ---------------------------------------------------------------------------

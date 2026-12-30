@@ -53,7 +53,7 @@ export function createRunner(env = process.env, options = {}) {
       throw new UserError("Claude declined to process these materials. Try rephrasing your instructions or using different documents.", 422);
     }
     if (message.stop_reason === "max_tokens") {
-      throw new UserError("The draft was too long and got cut off. Try asking for a shorter result or fewer tabs.", 502);
+      throw new UserError("The draft was too long and got cut off. Try asking for a shorter result.", 502);
     }
 
     const text = message.content

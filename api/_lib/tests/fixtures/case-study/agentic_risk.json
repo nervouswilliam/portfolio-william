@@ -1,0 +1,179 @@
+{
+  "layout": "caseStudy",
+  "meta": {
+    "title": "Agentic AI Risk Assessment Workflow",
+    "subtitle": "A Multi-Agent n8n Pipeline for Banking Customer-Risk Screening",
+    "date": "2026"
+  },
+  "headings": {
+    "findings": "Design",
+    "recommendation": "Lessons"
+  },
+  "headline": "Splitting risk screening across specialist agents beat relying on one AI",
+  "question": "Can a team of AI agents screen banking customers for risk the way a risk team would?",
+  "answer": "Three specialist agents apply uploaded rules, an orchestrator combines their verdicts, and code does the arithmetic. A human still needs to review the output.",
+  "facts": [
+    {
+      "label": "My role",
+      "value": "Lab 1 (Tasks 1–4)"
+    },
+    {
+      "label": "Course",
+      "value": "ISFA614 Agentic AI Risk Assessment Workflow Orchestration, SMU (Group 7)"
+    },
+    {
+      "label": "Scenario",
+      "value": "DXS Bank risk assessment lab"
+    },
+    {
+      "label": "Tools",
+      "value": "n8n, OpenAI GPT-4o, JavaScript Code nodes, structured output parsers"
+    },
+    {
+      "label": "Year",
+      "value": "2026"
+    }
+  ],
+  "metrics": [
+    {
+      "value": "41",
+      "label": "Nodes in the n8n workflow"
+    },
+    {
+      "value": "4",
+      "label": "AI agents: 3 specialists and 1 orchestrator"
+    },
+    {
+      "value": "8",
+      "label": "CSV inputs: 5 data files and 3 rule files"
+    },
+    {
+      "value": "5",
+      "label": "Outputs: 4 CSV reports and 1 SVG dashboard"
+    }
+  ],
+  "findings": [
+    {
+      "id": "rules",
+      "title": "Specialists apply rules; they don't decide policy",
+      "body": "Each specialist receives one customer record and its rule list, and must evaluate every rule exactly as written. The prompts forbid inventing, skipping or hard-coding rules.",
+      "soWhat": "Adding a row to a rules file changes behaviour without editing the workflow."
+    },
+    {
+      "id": "schema",
+      "title": "Every specialist answers in the same structure",
+      "body": "All three return the same seven fields, from customer ID and risk level to triggered rules, evidence and recommended action, enforced by a structured output parser.",
+      "soWhat": "Their outputs can be merged and turned into CSV directly."
+    },
+    {
+      "id": "hierarchy",
+      "title": "The orchestrator follows a fixed hierarchy",
+      "body": "Any HIGH makes the customer HIGH; otherwise any MEDIUM makes it MEDIUM; otherwise LOW. Scores (90, 60, 20) and actions (escalate, manual review, approve) are fixed.",
+      "soWhat": "The final decision comes from a fixed mapping, not the model's judgement."
+    },
+    {
+      "id": "arithmetic",
+      "title": "Code does the arithmetic",
+      "body": "A Code node recounts totals and percentages for the dashboard from the final report, so headline numbers don't depend on the language model.",
+      "soWhat": "The model contributes the narrative: summary, red flags and recommendations."
+    }
+  ],
+  "recommendation": [
+    "Keep a human in the loop: a misspelled field name left Agent-4 with no data, and the model invented results instead of failing.",
+    "Split work into specialised agents with clear roles, and use guardrails to keep each one in its role.",
+    "Keep risk policy in uploaded rule files rather than in prompts."
+  ],
+  "method": [
+    {
+      "heading": "Specialists",
+      "body": "Agent-1 checks customer profile risk, Agent-2 transaction patterns, and Agent-3 regulatory screening flags such as watchlist, sanctions, PEP and adverse media."
+    },
+    {
+      "heading": "Guardrails",
+      "body": "All agents run at temperature 0, answer in a fixed JSON schema and re-check triggered rules before returning."
+    },
+    {
+      "heading": "Concepts practised",
+      "body": "Prompts and system messages, structured outputs, hallucination control, dynamic business rules, multi-agent orchestration and human oversight."
+    }
+  ],
+  "limitations": [],
+  "tables": [
+    {
+      "title": "Agent comparison",
+      "headers": [
+        "Agent",
+        "Focus",
+        "Input data",
+        "Output"
+      ],
+      "rows": [
+        [
+          "Agent-1",
+          "Customer profile risk",
+          "Customer profile + transactions, joined by Customer_ID",
+          "R1 CSV"
+        ],
+        [
+          "Agent-2",
+          "Transaction pattern risk",
+          "Transfers + cash deposits, joined by Customer_ID",
+          "R2 CSV"
+        ],
+        [
+          "Agent-3",
+          "Regulatory screening risk",
+          "Regulatory screening file",
+          "R3 CSV"
+        ],
+        [
+          "Agent-4",
+          "Consolidation and reporting",
+          "The three specialist reports",
+          "R4 CSV + SVG dashboard"
+        ]
+      ]
+    },
+    {
+      "title": "Risk level to action",
+      "headers": [
+        "Risk level",
+        "Action",
+        "Score"
+      ],
+      "rows": [
+        [
+          "HIGH",
+          "ESCALATE",
+          "90"
+        ],
+        [
+          "MEDIUM",
+          "MANUAL_REVIEW",
+          "60"
+        ],
+        [
+          "LOW",
+          "APPROVE",
+          "20"
+        ]
+      ]
+    }
+  ],
+  "team": [
+    "Jeremiah William Sebastian (Lab 1, Tasks 1–4)",
+    "Haoming Kuang (Lab 2, Tasks 5–6)",
+    "Stainley Suryadinata Winoto (Lab 3, Task 7 and quality checks)"
+  ],
+  "showcase": {
+    "title": "The workflow",
+    "blocks": [
+      {
+        "type": "workflowExplorer",
+        "title": "Interactive Workflow Explorer",
+        "workflowId": "agentic_risk",
+        "description": "Explore all 41 nodes of the n8n workflow. Click a node to see the logic behind it, hover to trace its connections, or take the guided tour to follow one run from upload to dashboard."
+      }
+    ]
+  }
+}

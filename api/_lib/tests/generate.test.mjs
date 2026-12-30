@@ -7,7 +7,7 @@ import { handleGenerate } from "../generate.js";
 import { toContentBlocks, UserError, LIMITS } from "../documents.js";
 import { systemPrompt, userTask } from "../prompts.js";
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "fixtures", "tabbed");
+const root = join(dirname(fileURLToPath(import.meta.url)), "fixtures", "case-study");
 const detail = JSON.parse(readFileSync(join(root, "agentic_risk.json"), "utf8"));
 const detailId = JSON.parse(readFileSync(join(root, "i18n", "id", "agentic_risk.json"), "utf8"));
 
@@ -126,7 +126,7 @@ test("generate (detail) retries once with the validation problems, then succeeds
   assert.equal(res.code, 200);
   assert.equal(runner.calls.length, 2);
   assert.match(runner.calls[1].content.at(-1).text, /previous answer had these problems/);
-  assert.match(runner.calls[1].content.at(-1).text, /tabsContent must hold one list of blocks per tab/);
+  assert.match(runner.calls[1].content.at(-1).text, /must be a case study/);
   assert.deepEqual(res.body.usage, { input_tokens: 200, output_tokens: 100 }, "usage is summed over both attempts");
   assert.equal(res.body.data.detail.meta.title, detail.meta.title);
 });
@@ -137,6 +137,15 @@ test("generate (detail) gives up with a clear 422 after the retry fails", async 
   assert.equal(res.code, 422);
   assert.equal(runner.calls.length, 2);
   assert.match(res.body.error, /did not pass validation/);
+});
+
+test("generate (detail) rejects a case study that would break the page", async () => {
+  const broken = structuredClone(detail);
+  broken.recommendation = [{ text: "an object where text belongs" }];
+  const bad = { fields: { detail: JSON.stringify(broken) }, notes: "" };
+  const { res } = await call({ section: "project", scope: "detail", instructions: "x", fields: { title: "T" } }, { runner: makeRunner([bad, bad]) });
+  assert.equal(res.code, 422);
+  assert.match(res.body.error, /recommendation/);
 });
 
 // ---- refine ---------------------------------------------------------------
@@ -170,7 +179,7 @@ test("translate (detail) accepts a faithful translation and rejects a restructur
   assert.equal(res.body.translation.detail.meta.title, detailId.meta.title);
 
   const restructured = structuredClone(detailId);
-  restructured.tabsContent[0].pop();
+  restructured.findings.pop();
   const bad = { fields: { detail: JSON.stringify(restructured) }, notes: "" };
   const second = await call({ section: "project", scope: "detail", mode: "translate", locale: "zh", fields: { detail } }, { runner: makeRunner([bad, bad]) });
   assert.equal(second.res.code, 422);
@@ -219,6 +228,6 @@ test("prompts: injection defence and attribution rules are always present", () =
     assert.match(s, /Never invent/);
     assert.match(s, /group work/);
   }
-  assert.match(systemPrompt({ section: "project", mode: "generate", scope: "detail" }), /tabsContent/);
+  assert.match(systemPrompt({ section: "project", mode: "generate", scope: "detail" }), /"layout": "caseStudy"/);
   assert.match(userTask({ mode: "generate", scope: "fields", instructions: "hello" }), /"""\nhello\n"""/);
 });

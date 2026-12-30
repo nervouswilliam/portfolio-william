@@ -112,7 +112,11 @@ export default function ItemEditor({ section, initial, initialDocs = [], initial
     run("Writing the details page… (this can take a minute or two)", async () => {
       const res = await askClaude({ mode: "generate", scope: "detail", section, instructions: detailHint, fields: plainFields(), files: docRefs });
       touch();
-      setData((d) => ({ ...d, ...res.data }));
+      setData((d) => {
+        const { showcase } = d.detail ?? {};
+        const detail = res.data.detail;
+        return { ...d, ...res.data, detail: showcase && !detail.showcase ? { ...detail, showcase } : detail };
+      });
       setJsonErrors({});
       setVersion((v) => v + 1);
       setNotes(res.notes || "");
@@ -154,7 +158,7 @@ export default function ItemEditor({ section, initial, initialDocs = [], initial
           if (!cleaned.detail) delete tr.detail;
           else {
             problems.push(...validateProjectDetail(tr.detail).map((m) => `${LOCALE_NAMES[lang]} details page: ${m}`));
-            if (!sameDetailShape(cleaned.detail, tr.detail)) problems.push(`The ${LOCALE_NAMES[lang]} details page must keep the same structure as the English one (same tabs, blocks and list lengths).`);
+            if (!sameDetailShape(cleaned.detail, tr.detail)) problems.push(`The ${LOCALE_NAMES[lang]} details page must keep the same structure as the English one (same sections and list lengths).`);
           }
         }
         if (Object.keys(tr).length) cleanedTr[lang] = tr;
@@ -257,7 +261,7 @@ export default function ItemEditor({ section, initial, initialDocs = [], initial
                     </Box>
                     {hasDetailField && (
                       <Box sx={{ display: "flex", gap: 1 }}>
-                        <TextField fullWidth size="small" label="Details page: what should it cover? (optional)" placeholder="e.g. 4 tabs: overview, architecture, results, team" value={detailHint} onChange={(e) => setDetailHint(e.target.value)} disabled={!!busy} />
+                        <TextField fullWidth size="small" label="Details page: what should it cover? (optional)" placeholder="e.g. lead with the results and chart model recall" value={detailHint} onChange={(e) => setDetailHint(e.target.value)} disabled={!!busy} />
                         <Button variant="outlined" onClick={generateDetail} disabled={!!busy || (!docs.length && !detailHint.trim() && isEmpty(data.description))} sx={{ whiteSpace: "nowrap" }}>
                           {data.detail ? "Rewrite details page" : "Write details page"}
                         </Button>

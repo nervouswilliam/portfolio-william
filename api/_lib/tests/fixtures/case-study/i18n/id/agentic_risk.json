@@ -1,0 +1,179 @@
+{
+  "layout": "caseStudy",
+  "meta": {
+    "title": "Workflow Penilaian Risiko Agentic AI",
+    "subtitle": "Pipeline Multi-Agen n8n untuk Penyaringan Risiko Nasabah Perbankan",
+    "date": "2026"
+  },
+  "headings": {
+    "findings": "Desain",
+    "recommendation": "Pelajaran"
+  },
+  "headline": "Membagi penyaringan risiko ke agen spesialis lebih baik daripada mengandalkan satu AI",
+  "question": "Bisakah tim agen AI menyaring risiko nasabah bank seperti tim risiko?",
+  "answer": "Tiga agen spesialis menerapkan aturan yang diunggah, orkestrator menggabungkan putusannya, dan kode mengerjakan perhitungan. Hasilnya tetap perlu ditinjau manusia.",
+  "facts": [
+    {
+      "label": "Peran saya",
+      "value": "Lab 1 (Tugas 1–4)"
+    },
+    {
+      "label": "Mata kuliah",
+      "value": "ISFA614 Agentic AI Risk Assessment Workflow Orchestration, SMU (Kelompok 7)"
+    },
+    {
+      "label": "Skenario",
+      "value": "Lab penilaian risiko DXS Bank"
+    },
+    {
+      "label": "Alat",
+      "value": "n8n, OpenAI GPT-4o, JavaScript Code nodes, structured output parsers"
+    },
+    {
+      "label": "Tahun",
+      "value": "2026"
+    }
+  ],
+  "metrics": [
+    {
+      "value": "41",
+      "label": "Node dalam alur kerja n8n"
+    },
+    {
+      "value": "4",
+      "label": "Agen AI: 3 spesialis dan 1 orkestrator"
+    },
+    {
+      "value": "8",
+      "label": "Input CSV: 5 berkas data dan 3 berkas aturan"
+    },
+    {
+      "value": "5",
+      "label": "Keluaran: 4 laporan CSV dan 1 dasbor SVG"
+    }
+  ],
+  "findings": [
+    {
+      "id": "rules",
+      "title": "Spesialis menerapkan aturan, bukan menentukan kebijakan",
+      "body": "Tiap spesialis menerima satu data nasabah dan daftar aturannya, dan wajib menilai setiap aturan persis seperti tertulis. Prompt melarang mengarang, melewati, atau menanam aturan.",
+      "soWhat": "Menambah baris di berkas aturan mengubah perilaku tanpa mengedit alur kerja."
+    },
+    {
+      "id": "schema",
+      "title": "Setiap spesialis menjawab dengan struktur yang sama",
+      "body": "Ketiganya mengembalikan tujuh field yang sama, dari ID nasabah dan tingkat risiko hingga aturan yang terpicu, bukti, dan tindakan yang disarankan, dipaksakan oleh structured output parser.",
+      "soWhat": "Keluarannya bisa digabung dan langsung diubah menjadi CSV."
+    },
+    {
+      "id": "hierarchy",
+      "title": "Orkestrator mengikuti hierarki tetap",
+      "body": "Satu saja HIGH membuat nasabah HIGH; jika tidak, satu MEDIUM membuatnya MEDIUM; selain itu LOW. Skor (90, 60, 20) dan tindakan (eskalasi, tinjauan manual, setujui) sudah tetap.",
+      "soWhat": "Keputusan akhir berasal dari pemetaan tetap, bukan penilaian model."
+    },
+    {
+      "id": "arithmetic",
+      "title": "Kode yang mengerjakan perhitungan",
+      "body": "Node Code menghitung ulang total dan persentase dasbor dari laporan akhir, sehingga angka utama tidak bergantung pada model bahasa.",
+      "soWhat": "Model menyumbang narasi: ringkasan, tanda bahaya, dan rekomendasi."
+    }
+  ],
+  "recommendation": [
+    "Tetap libatkan manusia: salah eja nama field membuat Agent-4 tidak menerima data, dan model mengarang hasil alih-alih gagal.",
+    "Bagi pekerjaan ke agen spesialis dengan peran jelas, dan pakai guardrail agar tiap agen tetap pada perannya.",
+    "Simpan kebijakan risiko di berkas aturan yang diunggah, bukan di prompt."
+  ],
+  "method": [
+    {
+      "heading": "Spesialis",
+      "body": "Agent-1 memeriksa risiko profil nasabah, Agent-2 pola transaksi, dan Agent-3 penapisan regulasi seperti daftar pantau, sanksi, PEP, dan berita negatif."
+    },
+    {
+      "heading": "Guardrail",
+      "body": "Semua agen berjalan pada temperature 0, menjawab dalam skema JSON tetap, dan memeriksa ulang aturan yang terpicu sebelum menjawab."
+    },
+    {
+      "heading": "Konsep yang dipraktikkan",
+      "body": "Prompt dan system message, keluaran terstruktur, pengendalian halusinasi, aturan bisnis dinamis, orkestrasi multi-agen, dan pengawasan manusia."
+    }
+  ],
+  "limitations": [],
+  "tables": [
+    {
+      "title": "Perbandingan agen",
+      "headers": [
+        "Agent",
+        "Fokus",
+        "Data input",
+        "Keluaran"
+      ],
+      "rows": [
+        [
+          "Agent-1",
+          "Risiko profil nasabah",
+          "Profil nasabah + transaksi, digabung per Customer_ID",
+          "R1 CSV"
+        ],
+        [
+          "Agent-2",
+          "Risiko pola transaksi",
+          "Transfer + setoran tunai, digabung per Customer_ID",
+          "R2 CSV"
+        ],
+        [
+          "Agent-3",
+          "Risiko penapisan regulasi",
+          "Berkas penapisan regulasi",
+          "R3 CSV"
+        ],
+        [
+          "Agent-4",
+          "Konsolidasi dan pelaporan",
+          "Tiga laporan spesialis",
+          "R4 CSV + dasbor SVG"
+        ]
+      ]
+    },
+    {
+      "title": "Tingkat risiko ke tindakan",
+      "headers": [
+        "Tingkat risiko",
+        "Tindakan",
+        "Skor"
+      ],
+      "rows": [
+        [
+          "HIGH",
+          "ESCALATE",
+          "90"
+        ],
+        [
+          "MEDIUM",
+          "MANUAL_REVIEW",
+          "60"
+        ],
+        [
+          "LOW",
+          "APPROVE",
+          "20"
+        ]
+      ]
+    }
+  ],
+  "team": [
+    "Jeremiah William Sebastian (Lab 1, Tugas 1–4)",
+    "Haoming Kuang (Lab 2, Tugas 5–6)",
+    "Stainley Suryadinata Winoto (Lab 3, Tugas 7 dan pengecekan kualitas)"
+  ],
+  "showcase": {
+    "title": "Alur kerja",
+    "blocks": [
+      {
+        "type": "workflowExplorer",
+        "title": "Penjelajah Workflow Interaktif",
+        "workflowId": "agentic_risk",
+        "description": "Jelajahi seluruh 41 node pada workflow n8n ini. Klik sebuah node untuk melihat logika di baliknya, arahkan kursor untuk menelusuri koneksinya, atau ikuti tur terpandu untuk mengikuti satu proses dari pengunggahan hingga dasbor."
+      }
+    ]
+  }
+}

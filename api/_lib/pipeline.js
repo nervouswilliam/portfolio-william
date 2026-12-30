@@ -76,6 +76,7 @@ export async function runPipeline({ deps, mode, scope, section, instructions = "
     const { data, problems } = normalizeFields(section, json.fields, { json: scope === "detail" });
     if (scope === "detail") {
       if (!data.detail) problems.push("The details page is missing.");
+      else if (data.detail.layout !== "caseStudy") problems.push('The details page must be a case study with "layout": "caseStudy".');
       else problems.push(...validateProjectDetail(data.detail));
     }
     return { data, problems, notes: json.notes, slug: json.slug };

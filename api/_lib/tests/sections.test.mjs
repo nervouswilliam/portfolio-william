@@ -134,7 +134,7 @@ test("case study details pages are validated, and the EV content passes in all t
   bad.findings[2].chart.over = 99;
   const errors = validateProjectDetail(bad).join(" ");
   assert.match(errors, /needs a headline/);
-  assert.match(errors, /Finding 1: every chart entry needs a number/);
+  assert.match(errors, /Finding 1: every chart entry needs a "label" and a number/);
   assert.match(errors, /Finding 3: "total" and "over"/);
   assert.match(validateProjectDetail({ ...en, findings: [] }).join(" "), /at least one finding/);
 });
