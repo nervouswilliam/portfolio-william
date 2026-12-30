@@ -156,6 +156,18 @@
     "backToProjects": "Kembali ke Proyek",
     "techStack": "Tumpukan Teknologi"
   },
+  "caseStudy": {
+    "sections": "Bagian",
+    "findings": "Temuan",
+    "recommendation": "Rekomendasi",
+    "method": "Metode",
+    "limitations": "Batasan",
+    "scope": "Cakupan dan batasan",
+    "details": "Rincian",
+    "team": "Tim",
+    "within": "Dalam batas",
+    "dashedLine": "Garis putus-putus"
+  },
   "contact": {
     "heading": "Mari Terhubung"
   },

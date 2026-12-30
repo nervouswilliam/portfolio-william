@@ -1,160 +1,161 @@
 {
-  "id": "hdb",
+  "layout": "caseStudy",
   "meta": {
     "title": "Repricing the HDB Market",
     "subtitle": "A Statistical Reassessment of Value Drivers in Post-COVID Singapore",
-    "date": "2026",
-    "tabs": ["Overview", "Methodology", "Key Findings", "Team"]
+    "date": "2026"
   },
-  "techStack": [
-    { "key": "react", "label": "React" },
-    { "key": "mui", "label": "Material UI" },
-    { "key": "python", "label": "Python" },
-    { "key": "postgresql", "label": "PostgreSQL" }
-  ],
-  "sidebar": [
-    { "type": "techStack" },
+  "headline": "After COVID, HDB resale prices in Singapore's West shifted sharply upward",
+  "question": "What drives HDB resale prices in the West region, and did that change after COVID-19?",
+  "answer": "The mean sale price rose by $183.9K. Household income is the strongest macroeconomic driver, and floor level emerged as a critical factor.",
+  "facts": [
     {
-      "type": "infoList",
-      "title": "Course Information",
-      "items": [
-        { "primary": "Course", "secondary": "IS630 - Statistical Thinking for Data Science" },
-        { "primary": "Institution", "secondary": "Singapore Management University" },
-        { "primary": "Term", "secondary": "January Term, AY 2025/26" },
-        { "primary": "Focus Region", "secondary": "West Singapore" }
+      "label": "My role",
+      "value": ""
+    },
+    {
+      "label": "Course",
+      "value": "IS630 Statistical Thinking for Data Science, SMU (group of 7)"
+    },
+    {
+      "label": "Tools",
+      "value": "Python, PostgreSQL, React, Material UI"
+    },
+    {
+      "label": "Year",
+      "value": "2026"
+    }
+  ],
+  "metrics": [
+    {
+      "value": "+$183.9K",
+      "label": "Rise in mean sale price after 2020"
+    },
+    {
+      "value": "$33.9K",
+      "label": "Premium of high-convenience over medium-convenience locations"
+    },
+    {
+      "value": "~6.7%",
+      "label": "Price rise associated with S$1,000 more median household income"
+    },
+    {
+      "value": "2015–2024",
+      "label": "Ten years of transactions, before and after COVID"
+    }
+  ],
+  "findings": [
+    {
+      "id": "shift",
+      "title": "Prices moved to a new level after 2020",
+      "body": "Before COVID prices rose from about $250K to $400K. After COVID they exceed $500K, a mean increase of $183.9K.",
+      "soWhat": "The change is structural."
+    },
+    {
+      "id": "convenience",
+      "title": "Buyers pay more for convenience and height",
+      "body": "High-convenience locations (scores 80–100) command a $33.9K premium over medium ones. Floor level became a critical driver after COVID, with clear premiums above the 25th floor. Room type is still the primary factor, but no longer the only one.",
+      "soWhat": "Transit access and floor level now separate otherwise similar flats."
+    },
+    {
+      "id": "lease",
+      "title": "Short remaining leases lose value per square metre",
+      "body": "Remaining lease and price per square metre have a non-linear positive relationship: price drops sharply below 70 years, then stabilises.",
+      "soWhat": "After COVID, buyers increasingly bought older flats, possibly because of affordability."
+    },
+    {
+      "id": "income",
+      "title": "Income drives prices, and affordability worsened",
+      "body": "Household income is the strongest macroeconomic driver: S$1,000 more median household income is associated with about 6.7% higher resale prices. The price-to-income ratio declined gradually before COVID, then spiked sharply from 2020.",
+      "soWhat": "This points to a structural affordability problem."
+    },
+    {
+      "id": "location",
+      "title": "Location still matters",
+      "body": "Clementi consistently commands the highest prices, due to its proximity to universities and amenities. Bukit Batok has risen significantly after COVID.",
+      "soWhat": "Location remains a key determinant of resale value."
+    }
+  ],
+  "method": [
+    {
+      "heading": "Exploratory analysis",
+      "body": "Box plots, heatmaps and correlation analysis to find patterns and relationships."
+    },
+    {
+      "heading": "Inferential statistics",
+      "body": "ANOVA, Mann-Whitney U and Kruskal-Wallis tests to check whether the observed trends are statistically significant."
+    },
+    {
+      "heading": "Regression",
+      "body": "Multiple linear and OLS regression to measure each variable's contribution to resale price, controlling for housing characteristics and location."
+    }
+  ],
+  "limitations": [
+    "Covers Singapore's West region only."
+  ],
+  "tables": [
+    {
+      "title": "Statistical tests",
+      "headers": [
+        "Test",
+        "Purpose"
+      ],
+      "rows": [
+        [
+          "Spearman's correlation",
+          "Check for multicollinearity between variables"
+        ],
+        [
+          "Two-way ANOVA",
+          "Impact of convenience and time factors"
+        ],
+        [
+          "Tukey HSD",
+          "Quantify differences between factor groups"
+        ],
+        [
+          "Kruskal-Wallis",
+          "Non-parametric distribution comparisons"
+        ],
+        [
+          "Mann-Whitney U",
+          "Compare pre- and post-COVID periods"
+        ],
+        [
+          "OLS regression",
+          "Quantify macroeconomic contributions"
+        ]
       ]
     },
     {
-      "type": "statCard",
-      "title": "Data Range",
-      "chip": { "label": "2015-2024 (10 years)", "color": "primary" },
-      "captions": ["Pre-COVID: 2015-2019", "Post-COVID: 2020-2024"]
+      "title": "Data sources",
+      "headers": [
+        "Source",
+        "Used for"
+      ],
+      "rows": [
+        [
+          "HDB (data.gov.sg)",
+          "Resale flat transactions, Jan 2015 – Jan 2026"
+        ],
+        [
+          "OneMap (onemap.gov.sg)",
+          "MRT and bus station data"
+        ],
+        [
+          "SingStat, MAS",
+          "Unemployment, GDP growth, interest rates"
+        ]
+      ]
     }
   ],
-  "tabsContent": [
-    [
-      {
-        "type": "textCard",
-        "title": "Project Overview",
-        "paragraphs": [
-          {
-            "text": "This project conducted an in-depth statistical analysis to examine the causal relationships and impacts of various factors on HDB Resale Flat prices in Singapore's West region. The study analyzes transactions from 2015-2024, providing a comprehensive 10-year analysis comparing pre-COVID and post-COVID periods."
-          },
-          {
-            "text": "Rather than focusing solely on prediction accuracy, this research emphasizes pure statistical reasoning in data to understand true value drivers in the HDB resale market.",
-            "variant": "body2",
-            "italic": true
-          }
-        ]
-      },
-      {
-        "type": "listCard",
-        "title": "Research Objectives",
-        "items": [
-          { "primary": "How has the influence of different factors on HDB resale flat prices changed before and after COVID-19?" },
-          { "primary": "To what extent does the remaining lease affect the price per square meter (PSM) of HDB resale flats?" },
-          { "primary": "How do income and macroeconomic factors influence HDB resale flat prices in the West region before & after COVID?" }
-        ]
-      },
-      {
-        "type": "listCard",
-        "title": "Data Sources",
-        "description": "All datasets were obtained from Singapore Government's official open-data portals:",
-        "items": [
-          { "primary": "HDB Resale Flat Transactions (Jan 2015 – Jan 2026)", "secondary": "from HDB (data.gov.sg)" },
-          { "primary": "MRT & Bus Station Data", "secondary": "from OneMap (onemap.gov.sg)" },
-          { "primary": "Economic Indicators (Unemployment, GDP Growth, Interest Rates)", "secondary": "from SingStat and MAS" }
-        ]
-      }
-    ],
-    [
-      {
-        "type": "sectionsCard",
-        "title": "Analytical Approaches",
-        "sections": [
-          {
-            "heading": "Exploratory Data Analysis (EDA)",
-            "body": "Initial data visualization and statistical summaries including box plots, heatmaps, and correlation analyses to identify patterns and relationships in the data."
-          },
-          {
-            "heading": "Inferential Statistics",
-            "body": "Hypothesis testing using ANOVA, Mann-Whitney U tests, and Kruskal-Wallis tests to validate observed trends and determine statistical significance."
-          },
-          {
-            "heading": "Regression Modelling",
-            "body": "Multi-linear regression and OLS regression models to quantify the independent contribution of each variable to resale prices, controlling for housing characteristics and location effects."
-          }
-        ]
-      },
-      {
-        "type": "gridCards",
-        "title": "Statistical Tests Performed",
-        "items": [
-          { "title": "Spearman's Correlation", "caption": "To check for multicollinearity between variables" },
-          { "title": "Two-way ANOVA", "caption": "To analyze impact of convenience and time factors" },
-          { "title": "Tukey HSD Test", "caption": "To quantify differences between factor groups" },
-          { "title": "Kruskal-Wallis Test", "caption": "For non-parametric distribution comparisons" },
-          { "title": "Mann-Whitney U Test", "caption": "To compare pre and post-COVID periods" },
-          { "title": "OLS Regression", "caption": "To quantify macroeconomic variable contributions" }
-        ]
-      }
-    ],
-    [
-      {
-        "type": "highlightBoxes",
-        "items": [
-          {
-            "title": "Post-COVID Market Shift",
-            "color": "info",
-            "content": [{ "type": "paragraph", "text": "The HDB market experienced a structural price increase after 2020, with prices rising from $250K-$400K pre-COVID to over $500K post-COVID. This represents a $183.9K mean increase in sale prices." }]
-          },
-          {
-            "title": "Convenience Premium",
-            "color": "success",
-            "content": [{ "type": "paragraph", "text": "High convenience locations (scores 80-100) command a $33.9K premium over medium convenience areas. Post-COVID, buyers are willing to pay exponentially more for accessibility and proximity to transit." }]
-          },
-          {
-            "title": "Floor Level Importance",
-            "color": "warning",
-            "content": [{ "type": "paragraph", "text": "Floor level has emerged as a critical post-COVID driver, with clear premiums for units above the 25th floor. Room type remains the primary factor but is no longer the sole determinant." }]
-          },
-          {
-            "title": "Declining Affordability",
-            "color": "error",
-            "content": [{ "type": "paragraph", "text": "Price-to-Income Ratio (PIR) shows severe deterioration post-COVID, indicating worsening affordability. Pre-COVID saw gradual decline in PIR (improving affordability), but 2020 onwards shows sharp spikes indicating structural affordability crisis." }]
-          },
-          {
-            "title": "Remaining Lease Impact",
-            "color": "info",
-            "content": [{ "type": "paragraph", "text": "Non-linear positive association between remaining lease and PSM. Price drops sharply for leases under 70 years, then stabilizes. Post-COVID, buyers are increasingly purchasing older flats, possibly due to affordability constraints." }]
-          },
-          {
-            "title": "Income as Key Driver",
-            "color": "success",
-            "content": [{ "type": "paragraph", "text": "Household income is the strongest macroeconomic driver. A S$1,000 increase in median household income is associated with ~6.7% increase in resale prices, reflecting purchasing power effects." }]
-          },
-          {
-            "title": "Location Remains Critical",
-            "color": "info",
-            "content": [{ "type": "paragraph", "text": "Clementi consistently commands the highest prices due to proximity to universities and amenities. Post-COVID, Bukit Batok has also risen significantly. Location remains a key determinant of resale value." }]
-          }
-        ]
-      }
-    ],
-    [
-      {
-        "type": "teamGrid",
-        "title": "Research Team",
-        "members": [
-          { "name": "Kelvin Andikko", "subtitle": "Matric: 01533318" },
-          { "name": "Jeremiah William Sebestian", "subtitle": "Matric: 01549441" },
-          { "name": "Heidi Chong Jia Min", "subtitle": "Matric: 01464078" },
-          { "name": "Lim Eng Soon", "subtitle": "Matric: 01550636" },
-          { "name": "Atharva Dipak Bhavsar", "subtitle": "Matric: 01548558" },
-          { "name": "Prajapati Parth Jignesh", "subtitle": "Matric: 01548275" },
-          { "name": "Varun Kumar Konjeti", "subtitle": "Matric: 01550808" }
-        ]
-      }
-    ]
+  "team": [
+    "Kelvin Andikko",
+    "Jeremiah William Sebastian",
+    "Heidi Chong Jia Min",
+    "Lim Eng Soon",
+    "Atharva Dipak Bhavsar",
+    "Prajapati Parth Jignesh",
+    "Varun Kumar Konjeti"
   ]
 }

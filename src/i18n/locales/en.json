@@ -156,6 +156,18 @@
     "backToProjects": "Back to Projects",
     "techStack": "Tech Stack"
   },
+  "caseStudy": {
+    "sections": "Sections",
+    "findings": "Findings",
+    "recommendation": "Recommendation",
+    "method": "Method",
+    "limitations": "Limitations",
+    "scope": "Scope and limitations",
+    "details": "Details",
+    "team": "Team",
+    "within": "Within",
+    "dashedLine": "Dashed line"
+  },
   "contact": {
     "heading": "Let's Connect"
   },

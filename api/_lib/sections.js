@@ -137,9 +137,50 @@ const BLOCK_ARRAYS = {
 const SIDEBAR_TYPES = new Set(["techStack", "infoList", "statCard", "chipStack"]);
 export const DETAIL_BLOCK_TYPES = Object.keys(BLOCK_ARRAYS);
 
+// "layout": "caseStudy" is a single scrolling page: findings and charts instead of tabs.
+const CHART_TYPES = new Set(["bars", "split", "units"]);
+const CASE_LISTS = ["facts", "metrics", "recommendation", "method", "limitations", "tables", "team"];
+
+function validateCaseStudy(d) {
+  const errors = [];
+  if (!isObj(d.meta) || !isStr(d.meta.title) || !isStr(d.meta.subtitle)) errors.push("meta needs a title and a subtitle.");
+  if (!isStr(d.headline)) errors.push("A case study needs a headline.");
+  for (const key of CASE_LISTS) {
+    if (d[key] !== undefined && !Array.isArray(d[key])) errors.push(`"${key}" must be a list.`);
+  }
+  if (Array.isArray(d.tables) && !d.tables.every((t) => isObj(t) && Array.isArray(t.headers) && Array.isArray(t.rows) && t.rows.every(Array.isArray))) {
+    errors.push("Every table needs headers and rows.");
+  }
+  if (d.links !== undefined && !(Array.isArray(d.links) && d.links.every((l) => isObj(l) && isStr(l.label) && /^https?:\/\//.test(l.url)))) {
+    errors.push("Every link needs a label and an http(s) URL.");
+  }
+  if (d.showcase !== undefined) {
+    if (!isObj(d.showcase) || !Array.isArray(d.showcase.blocks)) errors.push("showcase needs a list of blocks.");
+    else d.showcase.blocks.forEach((b, i) => {
+      if (!isObj(b) || !(b.type in BLOCK_ARRAYS)) errors.push(`Showcase block ${i + 1}: unknown block type "${b?.type}".`);
+      else if (b.type === "imageCard" && !(typeof b.src === "string" && isSafeImage(b.src))) errors.push(`Showcase block ${i + 1}: an image block needs "src" as an http(s) URL or a site path starting with "/".`);
+    });
+  }
+  if (!Array.isArray(d.findings) || !d.findings.length) return [...errors, "A case study needs at least one finding."];
+  d.findings.forEach((f, i) => {
+    const at = `Finding ${i + 1}`;
+    if (!isObj(f) || !isStr(f.title)) return errors.push(`${at} needs a title.`);
+    for (const c of [f.chart, f.extraChart].filter(Boolean)) {
+      if (!CHART_TYPES.has(c.type)) errors.push(`${at}: unknown chart type "${c.type}".`);
+      else if (c.type === "units") {
+        if (!(Number.isInteger(c.total) && c.total > 0 && c.total <= 200 && Number.isInteger(c.over) && c.over >= 0 && c.over <= c.total)) errors.push(`${at}: "total" and "over" must be whole numbers, with "over" no more than "total".`);
+      } else if (!Array.isArray(c.data) || !c.data.every((x) => isObj(x) && Number.isFinite(x.value))) {
+        errors.push(`${at}: every chart entry needs a number in "value".`);
+      }
+    }
+  });
+  return errors;
+}
+
 export function validateProjectDetail(d) {
   const errors = [];
   if (!isObj(d)) return ["The details page must be a JSON object."];
+  if (d.layout === "caseStudy") return validateCaseStudy(d);
   const m = d.meta;
   if (!isObj(m) || !isStr(m.title) || !isStr(m.subtitle) || !Array.isArray(m.tabs) || m.tabs.length < 1 || m.tabs.length > 8 || !m.tabs.every(isStr)) {
     errors.push("meta needs a title, a subtitle and 1-8 tab names.");

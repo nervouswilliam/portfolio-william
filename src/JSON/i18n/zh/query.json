@@ -1,233 +1,201 @@
 {
-  "id": "query_optimization",
+  "layout": "caseStudy",
   "meta": {
     "title": "查询处理与优化",
     "subtitle": "利用生成列实现SARGABLE查询优化",
-    "date": "2026",
-    "tabs": ["概览", "问题与解决方案", "结果与对比", "团队"]
+    "date": "2026"
   },
-  "techStack": [
-    { "label": "MySQL" },
-    { "label": "Generated Columns" },
-    { "label": "Query Optimization" },
-    { "label": "SARGABLE Predicates" }
-  ],
-  "sidebar": [
-    { "type": "techStack" },
+  "headline": "生成列让生日月份查询快了 1.4 秒",
+  "question": "珠宝店如何不扫描全表就找出某月出生的顾客？",
+  "answer": "把出生月份存入带索引的生成列，查询即可使用索引范围扫描而非全表扫描。",
+  "facts": [
     {
-      "type": "infoList",
-      "title": "课程信息",
-      "items": [
-        { "primary": "课程", "secondary": "ISSS625 - 查询处理与优化" },
-        { "primary": "院校", "secondary": "新加坡管理大学" },
-        { "primary": "研究方向", "secondary": "数据库性能优化" }
+      "label": "我的角色",
+      "value": ""
+    },
+    {
+      "label": "课程",
+      "value": "ISSS625 Query Processing and Optimisation，SMU（5 人小组：Query Slaves）"
+    },
+    {
+      "label": "工具",
+      "value": "MySQL, generated columns, SARGABLE predicates"
+    },
+    {
+      "label": "年份",
+      "value": "2026"
+    }
+  ],
+  "metrics": [
+    {
+      "value": "62,686",
+      "label": "使用生成列后的查询开销（原为 208,580）"
+    },
+    {
+      "value": "3.92 s",
+      "label": "执行时间，原为 5.337 秒"
+    },
+    {
+      "value": "26.6%",
+      "label": "执行时间缩短"
+    },
+    {
+      "value": "O(log n + k)",
+      "label": "查找复杂度，原为 O(n)"
+    }
+  ],
+  "findings": [
+    {
+      "id": "scan",
+      "title": "查询时现算月份会导致全表扫描",
+      "body": "每一行都要计算 MONTH(date_of_birth)，数据库无法使用索引。",
+      "soWhat": "工作量随表的大小线性增长。"
+    },
+    {
+      "id": "sargable",
+      "title": "带索引的生成列让条件变为 SARGABLE",
+      "body": "SARGABLE 指优化器能用索引满足条件。把计算移到 birth_month 列并建索引，全表扫描就变成索引范围扫描。",
+      "soWhat": "查询只访问匹配的行。"
+    },
+    {
+      "id": "result",
+      "title": "开销与耗时双双下降",
+      "body": "执行时间减少 1.417 秒，即 26.6%。",
+      "soWhat": "当数据达到数百万行时，节省会更明显。",
+      "chart": {
+        "type": "bars",
+        "title": "查询开销",
+        "unit": "",
+        "data": [
+          {
+            "label": "不使用生成列",
+            "value": 208580
+          },
+          {
+            "label": "使用生成列",
+            "value": 62686
+          }
+        ]
+      },
+      "extraChart": {
+        "type": "bars",
+        "title": "执行时间（秒）",
+        "unit": " s",
+        "data": [
+          {
+            "label": "不使用生成列",
+            "value": 5.337
+          },
+          {
+            "label": "使用生成列",
+            "value": 3.92
+          }
+        ]
+      }
+    }
+  ],
+  "recommendation": [
+    "在读多写少的应用中使用生成列，查询提速足以抵消写入略慢。",
+    "让数据库计算该值，每位新顾客都能自动且一致地获得。",
+    "直接查询 birth_month，不在应用代码中重复日期计算。"
+  ],
+  "method": [
+    {
+      "heading": "场景",
+      "body": "一家珠宝店想向当月生日的顾客发送促销。"
+    },
+    {
+      "heading": "数据",
+      "body": "合成的顾客数据集，批量导入 MySQL。"
+    },
+    {
+      "heading": "生成列",
+      "body": "生成列由其他列计算得出。虚拟列在查询时计算；存储列计算一次后保存，性能更好且便于建索引。"
+    }
+  ],
+  "limitations": [
+    "额外的列和索引占用更多存储。",
+    "以后修改生成表达式需要变更表结构。",
+    "INSERT 和 UPDATE 可能略慢。",
+    "基于合成演示数据测得。"
+  ],
+  "tables": [
+    {
+      "title": "性能对比",
+      "headers": [
+        "指标",
+        "不使用生成列",
+        "使用生成列"
+      ],
+      "rows": [
+        [
+          "复杂度",
+          "O(n)",
+          "O(log n + k)"
+        ],
+        [
+          "开销",
+          "208,580",
+          "62,686"
+        ],
+        [
+          "耗时",
+          "5.337 s",
+          "3.920 s"
+        ],
+        [
+          "扫描类型",
+          "Full table scan",
+          "Index range scan"
+        ]
       ]
     },
     {
-      "type": "chipStack",
-      "title": "项目亮点",
-      "chips": [
-        { "label": "逻辑读次数减少15倍", "color": "success" },
-        { "label": "速度提升1.4秒", "color": "success" },
-        { "label": "O(log n)复杂度", "color": "primary" }
+      "title": "数据集字段",
+      "headers": [
+        "字段",
+        "类型",
+        "用途"
+      ],
+      "rows": [
+        [
+          "customer_id",
+          "INT (PK)",
+          "顾客唯一编号"
+        ],
+        [
+          "first_name",
+          "VARCHAR(50)",
+          "名"
+        ],
+        [
+          "last_name",
+          "VARCHAR(50)",
+          "姓"
+        ],
+        [
+          "email",
+          "VARCHAR(120)",
+          "联系方式"
+        ],
+        [
+          "date_of_birth",
+          "DATE",
+          "原始生日"
+        ],
+        [
+          "birth_month",
+          "TINYINT",
+          "由 date_of_birth 生成"
+        ]
       ]
     }
   ],
-  "tabsContent": [
-    [
-      {
-        "type": "textCard",
-        "title": "项目概览",
-        "paragraphs": [
-          { "text": "本项目演示了在MySQL中利用生成列创建SARGABLE（可用于搜索参数，Search ARGument ABLE）查询的优化技术。研究以一家珠宝店开展生日月促销活动为真实场景，展示如何高效识别特定月份出生的客户。" },
-          { "text": "通过实现生成列并优化查询谓词，我们在借助自动化保持数据准确性与一致性的同时，实现了显著的性能提升。项目将传统未优化查询与SARGABLE优化查询进行了对比。" }
-        ]
-      },
-      {
-        "type": "listCard",
-        "title": "业务场景",
-        "items": [
-          { "primary": "背景", "secondary": "一家珠宝店店主希望开展生日月促销活动" },
-          { "primary": "挑战", "secondary": "如何核实客户信息并识别特定月份出生的客户" },
-          { "primary": "目标", "secondary": "向在所选月份过生日的客户发送定向促销优惠" },
-          { "primary": "解决方案", "secondary": "实现生成列以提升查询处理效率" }
-        ]
-      },
-      {
-        "type": "dataTable",
-        "title": "数据集概览",
-        "description": "为演示目的创建的合成客户数据集，通过批量数据加载导入MySQL。",
-        "note": "注：birth_month是从date_of_birth中提取的生成列，用于查询优化",
-        "headers": [
-          { "label": "列名" },
-          { "label": "数据类型" },
-          { "label": "用途" }
-        ],
-        "rows": [
-          ["customer_id", "INT (PK)", "唯一客户ID"],
-          ["first_name", "VARCHAR(50)", "客户名"],
-          ["last_name", "VARCHAR(50)", "客户姓"],
-          ["email", "VARCHAR(120)", "联系信息"],
-          ["date_of_birth", "DATE", "原始生日字段"],
-          ["birth_month", "TINYINT", "由date_of_birth生成"]
-        ],
-        "highlightRowIndexes": [5]
-      }
-    ],
-    [
-      {
-        "type": "sectionsCard",
-        "title": "理解生成列",
-        "sections": [
-          {
-            "heading": "什么是生成列？",
-            "body": "生成列是根据同一行中其他列计算得出的列。它们基于应用于其他列的表达式自动计算数值，无需人工计算，从而减少错误。"
-          },
-          {
-            "heading": "两种生成列类型",
-            "definitions": [
-              { "term": "虚拟列：", "description": "在查询时计算，不存储在表中。可节省存储空间，但每次查询都需要重新计算。" },
-              { "term": "存储列：", "description": "计算一次后保存在表中。占用更多存储空间，但可提升查询性能并支持建立索引。" }
-            ]
-          }
-        ]
-      },
-      {
-        "type": "highlightBoxes",
-        "items": [
-          {
-            "title": "未优化（查询1）",
-            "color": "warning",
-            "content": [
-              {
-                "type": "keyValueList",
-                "items": [
-                  { "label": "方法", "value": "对date_of_birth即时使用MONTH()函数提取生日月份" },
-                  { "label": "复杂度", "value": "O(n)——必须扫描所有行并逐行计算MONTH()" },
-                  { "label": "开销", "value": "208,580（全表扫描）| 速度：5.337秒" }
-                ]
-              }
-            ]
-          },
-          {
-            "title": "已优化（查询2）",
-            "color": "success",
-            "content": [
-              {
-                "type": "keyValueList",
-                "items": [
-                  { "label": "方法", "value": "使用带索引查找的SARGABLE生成列（birth_month）" },
-                  { "label": "复杂度", "value": "O(log n + k)——索引查找加匹配行提取" },
-                  { "label": "开销", "value": "62,686（索引范围扫描）| 速度：3.920秒" }
-                ]
-              }
-            ]
-          },
-          {
-            "title": "什么使其具备SARGABLE特性？",
-            "color": "info",
-            "content": [
-              { "type": "paragraph", "text": "SARGABLE（可用于搜索参数）谓词使查询优化器能够高效利用索引。通过将计算移入生成列并为其建立索引，数据库能够使用索引范围扫描而非全表扫描。" }
-            ]
-          }
-        ]
-      }
-    ],
-    [
-      {
-        "type": "dataTable",
-        "title": "性能对比",
-        "headers": [
-          { "label": "指标" },
-          { "label": "未优化", "align": "center" },
-          { "label": "使用生成列", "align": "center" },
-          { "label": "改进幅度", "align": "center" }
-        ],
-        "rows": [
-          ["复杂度", "O(n)", "O(log n + k)", "多项式级"],
-          ["开销", "208,580", "62,686", "约提升15倍"],
-          ["速度", "5.337秒", "3.920秒", "-1.417秒（26.6%）"]
-        ],
-        "goodColumns": [2, 3],
-        "stripe": true
-      },
-      {
-        "type": "highlightBoxes",
-        "items": [
-          {
-            "title": "扫描类型对比",
-            "color": "info",
-            "content": [
-              {
-                "type": "keyValueList",
-                "items": [
-                  { "label": "未优化", "value": "全表扫描——逐行检查以计算生日月份" },
-                  { "label": "已优化", "value": "索引范围扫描——利用birth_month上的索引仅定位匹配行" }
-                ]
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "type": "highlightBoxes",
-        "items": [
-          {
-            "title": "✓ 显著的性能提升",
-            "color": "success",
-            "content": [{ "type": "paragraph", "text": "逻辑读次数减少约15倍。在当前数据集规模下1.4秒的提升看似不大，但随着数据增长至数百万行，这一优势将显著扩大。" }]
-          },
-          {
-            "title": "✓ 通过自动化提升业务可靠性",
-            "color": "success",
-            "content": [{ "type": "paragraph", "text": "每新增一位客户，系统都会自动计算其生日月份。数据库引擎确保100%的数据准确性，无需人工干预。" }]
-          },
-          {
-            "title": "✓ 更简洁的应用代码",
-            "color": "success",
-            "content": [{ "type": "paragraph", "text": "应用代码只需直接查询birth_month列，而无需执行复杂的日期计算。这降低了代码复杂度与维护成本。" }]
-          },
-          {
-            "title": "✓ 便利性与一致性",
-            "color": "success",
-            "content": [{ "type": "paragraph", "text": "生成列可确保访问同一张表的所有查询与应用之间计算结果的一致性，不存在计算差异的风险。" }]
-          }
-        ]
-      },
-      {
-        "type": "highlightBoxes",
-        "items": [
-          {
-            "title": "⚠ 存储占用增加",
-            "color": "warning",
-            "content": [{ "type": "paragraph", "text": "新增列与索引会占用更多磁盘空间。然而，性能收益通常超过这一成本。" }]
-          },
-          {
-            "title": "⚠ 模式僵化",
-            "color": "warning",
-            "content": [{ "type": "paragraph", "text": "生成表达式一经定义，修改需要进行模式变更。在数据持续流入的生产环境中，这可能较为复杂。" }]
-          },
-          {
-            "title": "⚠ 性能权衡",
-            "color": "warning",
-            "content": [{ "type": "paragraph", "text": "虽然查询速度更快，但由于需要计算生成值，INSERT与UPDATE操作可能略有变慢。对于读密集型应用而言，这是值得的权衡。" }]
-          }
-        ]
-      }
-    ],
-    [
-      {
-        "type": "teamGrid",
-        "title": "研究团队 - Query Slaves",
-        "members": [
-          { "name": "Anabelle Eveleen Tandra", "subtitle": "ae.tandra.2025@mitb.smu.edu.sg" },
-          { "name": "Chong Jia Min Heidi", "subtitle": "heidi.chong.2025@mitb.smu.edu.sg" },
-          { "name": "Jeremiah William Sebastian", "subtitle": "j.sebastian.2025@mitb.smu.edu.sg" },
-          { "name": "Kelvin Andikko", "subtitle": "k.andikko.2025@mitb.smu.edu.sg" },
-          { "name": "Zachary Artemus Kondas", "subtitle": "Za.kondas.2025@mitb.smu.edu.sg" }
-        ],
-        "footerNote": "团队名称：“Query Slaves”——致力于优化数据库查询与性能"
-      }
-    ]
+  "team": [
+    "Anabelle Eveleen Tandra",
+    "Chong Jia Min Heidi",
+    "Jeremiah William Sebastian",
+    "Kelvin Andikko",
+    "Zachary Artemus Kondas"
   ]
 }

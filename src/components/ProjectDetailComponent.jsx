@@ -23,6 +23,8 @@ import {
   TableRow,
 } from "@mui/material";
 import { ArrowBack } from "@mui/icons-material";
+import BlockBoundary from "./BlockBoundary";
+import CaseStudyLayout from "./caseStudy/CaseStudyLayout";
 import {
   SiReact,
   SiMui,
@@ -521,25 +523,6 @@ const BLOCK_COMPONENTS = {
 // ---------------------------------------------------------------------------
 // Main component — pass in a `data` object matching the JSON schema
 // ---------------------------------------------------------------------------
-// Content is editable, so one malformed block must never take the whole page down.
-class BlockBoundary extends React.Component {
-  state = { failed: false };
-  static getDerivedStateFromError() {
-    return { failed: true };
-  }
-  componentDidCatch(error) {
-    console.error("A content block could not be displayed:", error);
-  }
-  render() {
-    if (!this.state.failed) return this.props.children;
-    return this.props.showError ? (
-      <Typography variant="caption" color="error" sx={{ display: "block", mb: 2 }}>
-        This block could not be displayed. Check its JSON.
-      </Typography>
-    ) : null;
-  }
-}
-
 // `data` is the already-localized detail page. `preview` renders it inside the admin
 // without touching the page title or navigation.
 const ProjectDetailComponent = ({ data, ogImage, canonicalPath, preview = false }) => {
@@ -549,6 +532,24 @@ const ProjectDetailComponent = ({ data, ogImage, canonicalPath, preview = false 
   const { t } = useTranslation();
 
   if (!data) return null;
+
+  if (data.layout === "caseStudy") {
+    return (
+      <>
+        {!preview && (
+          <SEO title={data.meta?.title} description={data.meta?.subtitle} path={canonicalPath ?? location.pathname} image={ogImage} />
+        )}
+        <CaseStudyLayout
+          data={data}
+          preview={preview}
+          renderBlock={(block) => {
+            const Component = BLOCK_COMPONENTS[block.type];
+            return Component ? <Component {...block} /> : null;
+          }}
+        />
+      </>
+    );
+  }
 
   const { meta, techStack = [], sidebar = [], tabsContent = [] } = data;
   const activeBlocks = tabsContent[activeTab] || [];

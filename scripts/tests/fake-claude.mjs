@@ -7,7 +7,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const json = (p) => JSON.parse(readFileSync(path.join(here, "..", "..", "src", "JSON", p), "utf8"));
+const json = (p) => JSON.parse(readFileSync(path.join(here, "..", "..", "api", "_lib", "tests", "fixtures", "tabbed", p), "utf8"));
 
 const args = process.argv.slice(2);
 const flag = (name) => {

@@ -8,7 +8,7 @@ import {
   validateItemData, validateProjectDetail, sameDetailShape, localizeData,
 } from "../sections.js";
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "src", "JSON");
+const root = join(dirname(fileURLToPath(import.meta.url)), "fixtures", "tabbed");
 const load = (p) => JSON.parse(readFileSync(join(root, p), "utf8"));
 
 // Structured outputs reject anything that isn't a closed object.
@@ -118,4 +118,39 @@ test("localizeData overlays only the requested language", () => {
   assert.deepEqual(localizeData(data, tr, "zh"), data);
   assert.deepEqual(localizeData(data, tr, "en"), data);
   assert.deepEqual(localizeData(data, undefined, "id"), data);
+});
+
+test("case study details pages are validated, and the EV content passes in all three languages", async () => {
+  const load = (p) => JSON.parse(readFileSync(new URL(`../../../src/JSON/${p}EV_Infrastructure.json`, import.meta.url), "utf8"));
+  const en = load("");
+  for (const page of [en, load("i18n/id/"), load("i18n/zh/")]) {
+    assert.deepEqual(validateProjectDetail(page), []);
+    assert.equal(sameDetailShape(en, page), true);
+  }
+
+  const bad = structuredClone(en);
+  bad.headline = "";
+  bad.findings[0].chart.data[0].value = "9.4";
+  bad.findings[2].chart.over = 99;
+  const errors = validateProjectDetail(bad).join(" ");
+  assert.match(errors, /needs a headline/);
+  assert.match(errors, /Finding 1: every chart entry needs a number/);
+  assert.match(errors, /Finding 3: "total" and "over"/);
+  assert.match(validateProjectDetail({ ...en, findings: [] }).join(" "), /at least one finding/);
+});
+
+test("every site project page is a valid case study with matching translations", () => {
+  const live = (p) => JSON.parse(readFileSync(new URL(`../../../src/JSON/${p}.json`, import.meta.url), "utf8"));
+  for (const name of ["HDB", "fraud_detection", "query", "social_network", "AML", "agentic_risk"]) {
+    const en = live(name);
+    for (const page of [en, live(`i18n/id/${name}`), live(`i18n/zh/${name}`)]) {
+      assert.equal(page.layout, "caseStudy");
+      assert.deepEqual(validateProjectDetail(page), [], name);
+      assert.ok(sameDetailShape(en, page), name);
+    }
+  }
+  const bad = { ...live("agentic_risk"), links: [{ label: "x", url: "javascript:alert(1)" }], showcase: { blocks: [{ type: "nope" }] } };
+  const errors = validateProjectDetail(bad).join(" ");
+  assert.match(errors, /Every link needs/);
+  assert.match(errors, /unknown block type "nope"/);
 });

@@ -7,7 +7,7 @@ import { handleGenerate } from "../generate.js";
 import { toContentBlocks, UserError, LIMITS } from "../documents.js";
 import { systemPrompt, userTask } from "../prompts.js";
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "src", "JSON");
+const root = join(dirname(fileURLToPath(import.meta.url)), "fixtures", "tabbed");
 const detail = JSON.parse(readFileSync(join(root, "agentic_risk.json"), "utf8"));
 const detailId = JSON.parse(readFileSync(join(root, "i18n", "id", "agentic_risk.json"), "utf8"));
 

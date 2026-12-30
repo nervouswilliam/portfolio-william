@@ -156,6 +156,18 @@
     "backToProjects": "返回项目列表",
     "techStack": "技术栈"
   },
+  "caseStudy": {
+    "sections": "章节",
+    "findings": "研究发现",
+    "recommendation": "建议",
+    "method": "方法",
+    "limitations": "局限",
+    "scope": "研究范围与局限",
+    "details": "详细数据",
+    "team": "团队",
+    "within": "未超限",
+    "dashedLine": "虚线"
+  },
   "contact": {
     "heading": "保持联系"
   },

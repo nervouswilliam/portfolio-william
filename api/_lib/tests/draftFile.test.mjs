@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { DRAFT_FORMAT, MAX_DRAFT_BYTES, buildDraftFile, parseDraftFile } from "../draftFile.js";
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "src", "JSON");
+const root = join(dirname(fileURLToPath(import.meta.url)), "fixtures", "tabbed");
 const detail = JSON.parse(readFileSync(join(root, "agentic_risk.json"), "utf8"));
 const detailId = JSON.parse(readFileSync(join(root, "i18n", "id", "agentic_risk.json"), "utf8"));
 
