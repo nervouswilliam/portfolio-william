@@ -2,6 +2,7 @@ import React from "react";
 import { Box, Typography, Button, Stack, Avatar } from "@mui/material";
 import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
 import { useTranslation } from "react-i18next";
+import LogoCarousel from "./LogoCarousel";
 // import profilepicture from "../assets/profilepicture.jpg";
 // import springboot from "../assets/tech stack logo/spring-boot.webp";
 // import reactIcon from "../assets/tech stack logo/react-icon.png";
@@ -19,15 +20,6 @@ export default function HeroSection() {
   const scrollToContact = () => {
     document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" });
   };
-
-  const techStack = [
-    { name: "Spring Boot", logo: "/tech stack logo/spring-boot.webp" },
-    { name: "React", logo: "/tech stack logo/React-icon.png" },
-    { name: "PostgreSQL", logo:  "/tech stack logo/Postgresql.png"},
-    { name: "OracleDB", logo: "/tech stack logo/oracledb.png" },
-    { name: "Supabase", logo: "/tech stack logo/supabase.png" },
-    { name: "Node.js", logo: "/tech stack logo/nodejs.svg" },
-  ];
 
   return (
     <Box
@@ -134,48 +126,8 @@ export default function HeroSection() {
         </Button>
       </Stack>
 
-      {/* ✅ Tech Stack Section */}
-      <Box
-        sx={{
-          mt: 6,
-          display: "flex",
-          flexWrap: "wrap",
-          justifyContent: "center",
-          gap: 4,
-        }}
-      >
-        {techStack.map((tech, index) => (
-          <Box
-            key={index}
-            sx={{
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              width: 80,
-            }}
-          >
-            <Box
-              component="img"
-              src={tech.logo}
-              alt={tech.name}
-              sx={{
-                width: 50,
-                height: 50,
-                mb: 1,
-                filter: "drop-shadow(0 0 6px rgba(100, 255, 218, 0.4))",
-              }}
-            />
-            <Typography
-              variant="caption"
-              sx={{
-                color: "rgba(255,255,255,0.8)",
-                fontWeight: 500,
-              }}
-            >
-              {tech.name}
-            </Typography>
-          </Box>
-        ))}
+      <Box sx={{ mt: 6, width: "100%", display: "flex", justifyContent: "center" }}>
+        <LogoCarousel />
       </Box>
 
       <KeyboardArrowDownIcon
