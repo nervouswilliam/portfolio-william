@@ -1,0 +1,201 @@
+{
+  "layout": "caseStudy",
+  "meta": {
+    "title": "Wisely",
+    "subtitle": "面向小型企业的仓储、收银与客户管理网页应用",
+    "date": "2025"
+  },
+  "headline": "为 Wisely 自建 API 后，业务逻辑可以审查和测试了",
+  "question": "小型企业应用如何掌握自己的业务逻辑，而不是藏在数据库控制台里？",
+  "answer": "后端重建为 Node.js 与 Express API。Supabase 现在只托管数据库和文件，前端页面无需任何改动。",
+  "links": [
+    {
+      "label": "访问 wisely.id",
+      "url": "https://www.wisely.id"
+    },
+    {
+      "label": "前端代码",
+      "url": "https://github.com/nervouswilliam/WISE/tree/master/frontend"
+    }
+  ],
+  "facts": [
+    {
+      "label": "我的角色",
+      "value": ""
+    },
+    {
+      "label": "功能",
+      "value": "库存、供应商、补货订单、收银、客户、员工账户、支出、销售预测、Excel 导入和 AI 聊天助手"
+    },
+    {
+      "label": "工具",
+      "value": "React, MUI, Node.js, Express, Prisma, Zod, PostgreSQL (Supabase), Groq, Vercel"
+    },
+    {
+      "label": "年份",
+      "value": "2025"
+    }
+  ],
+  "metrics": [
+    {
+      "value": "0",
+      "label": "迁移中改动的前端页面数"
+    },
+    {
+      "value": "16",
+      "label": "新数据库结构中的数据模型"
+    },
+    {
+      "value": "7 天",
+      "label": "无活动即可让旧后端休眠"
+    },
+    {
+      "value": "2",
+      "label": "相互独立的每日保活任务"
+    }
+  ],
+  "showcase": {
+    "title": "系统架构",
+    "blocks": [
+      {
+        "type": "imageCard",
+        "title": "各部分的关系",
+        "src": "/projects/wisely_architecture.svg",
+        "alt": "React 前端调用 Express API，后者经 Prisma 读写 PostgreSQL，并向 Groq 请求聊天回复。前端将图片存于 Supabase Storage。两个每日任务保持数据库活跃。",
+        "caption": "所有业务数据与登录都经过 API，只有文件由前端直接发往 Supabase。"
+      }
+    ]
+  },
+  "headings": {
+    "findings": "决策",
+    "recommendation": "经验"
+  },
+  "findings": [
+    {
+      "id": "problem",
+      "title": "旧设计隐藏了逻辑，后端还会休眠",
+      "body": "前端直接调用 Supabase。免费版在 7 天无请求后暂停项目，而收银逻辑只存在于控制台的 SQL 编辑器中：不在 git 里，无法审查，也没有测试。",
+      "soWhat": "掌握自己的后端，值得承受重写的代价。"
+    },
+    {
+      "id": "checkout",
+      "title": "收银变为一个要么全成要么全撤的事务",
+      "body": "一个事务完成销售与明细记录、扣减库存并发出低库存通知，任一步失败则全部回滚。客户关联也移入事务内，修复了销售已保存却未记录客户的问题。",
+      "soWhat": "这一保证如今写在可审查的代码里。"
+    },
+    {
+      "id": "access",
+      "title": "角色限制在服务器端强制执行",
+      "body": "收银和采购角色的限制过去只是隐藏导航链接。现在由服务器中间件检查，且每次请求都重新查询用户角色，而不依赖登录令牌中的记录。",
+      "soWhat": "直接发请求再也无法绕过界面限制。"
+    },
+    {
+      "id": "frontend",
+      "title": "前端迁移时页面一处未改",
+      "body": "每个服务文件改为调用新 API，同时返回结构完全一致的数据。SQL 视图由生成同样结构的函数替代。",
+      "soWhat": "迁移风险被限制在一层之内。"
+    },
+    {
+      "id": "assistant",
+      "title": "AI 助手能回答，但不能执行操作",
+      "body": "它没有工具调用能力，只能看到不含客户信息的汇总业务数据，这些内容被标记为数据而非指令，消息和回复长度均有上限。设计参照了 OWASP 关于提示注入的指南。",
+      "soWhat": "即使注入成功，也只会得到错误回答，而不会改动任何记录。"
+    }
+  ],
+  "recommendation": [
+    "保活任务要有备份：GitHub 会悄悄停用不活跃仓库的定时任务，这次已经停了约三周才发现。",
+    "对不可逆操作，可在一个必定回滚的事务里运行同样的数据库逻辑来测试。",
+    "只给语言模型必要的数据，并假定提示中的任何内容都可能被套出。"
+  ],
+  "method": [
+    {
+      "heading": "后端",
+      "body": "在 Vercel 无服务器函数上运行 Express，配合 Prisma 与 Zod 校验，自研令牌登录并对密码做哈希，统一错误处理返回清晰的客户端错误且不暴露堆栈。"
+    },
+    {
+      "heading": "数据迁移",
+      "body": "脚本将所有表复制到独立的 schema，保留用户 ID 以保持关联有效。迁移账户首次登录时设置新密码。"
+    },
+    {
+      "heading": "验证",
+      "body": "每个接口在本地和部署后都做了冒烟测试，随后在真实浏览器中逐页检查。"
+    }
+  ],
+  "limitations": [
+    "文件存储仍由前端直接访问 Supabase。",
+    "AI 助手尚未在生产环境启用，其防护仅在代码层面验证过，未经真实模型检验。"
+  ],
+  "tables": [
+    {
+      "title": "技术栈",
+      "headers": [
+        "层",
+        "技术"
+      ],
+      "rows": [
+        [
+          "Frontend",
+          "React 19, Vite 7, MUI 7, React Router 7, Recharts, ExcelJS"
+        ],
+        [
+          "Backend API",
+          "Node.js, Express 4, Prisma 6, Zod"
+        ],
+        [
+          "数据库",
+          "PostgreSQL (Supabase)"
+        ],
+        [
+          "登录",
+          "JSON Web Tokens, bcryptjs"
+        ],
+        [
+          "文件存储",
+          "Supabase Storage"
+        ],
+        [
+          "AI 助手",
+          "Groq (llama-3.3-70b-versatile)"
+        ],
+        [
+          "定时任务",
+          "GitHub Actions, Vercel Cron"
+        ]
+      ]
+    },
+    {
+      "title": "设计决策",
+      "headers": [
+        "决策",
+        "原因"
+      ],
+      "rows": [
+        [
+          "继续用 Supabase 的 Postgres，但新建 schema",
+          "避免二次迁移，与旧表清晰隔离"
+        ],
+        [
+          "自研登录",
+          "完全掌控，少一个免费版依赖"
+        ],
+        [
+          "令牌中不存角色",
+          "员工角色随时可能变化"
+        ],
+        [
+          "保持原有数据结构",
+          "页面无需修改即可迁移"
+        ],
+        [
+          "移除无用函数",
+          "减少开发与维护"
+        ],
+        [
+          "助手不使用工具调用",
+          "限制提示注入的危害"
+        ]
+      ]
+    }
+  ],
+  "team": []
+}

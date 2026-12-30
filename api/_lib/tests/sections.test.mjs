@@ -141,7 +141,7 @@ test("case study details pages are validated, and the EV content passes in all t
 
 test("every site project page is a valid case study with matching translations", () => {
   const live = (p) => JSON.parse(readFileSync(new URL(`../../../src/JSON/${p}.json`, import.meta.url), "utf8"));
-  for (const name of ["HDB", "fraud_detection", "query", "social_network", "AML", "agentic_risk"]) {
+  for (const name of ["wisely", "HDB", "fraud_detection", "query", "social_network", "AML", "agentic_risk"]) {
     const en = live(name);
     for (const page of [en, live(`i18n/id/${name}`), live(`i18n/zh/${name}`)]) {
       assert.equal(page.layout, "caseStudy");

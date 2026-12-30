@@ -9,6 +9,10 @@
 // getProjectData() resolves the best available locale, falling back to
 // English for any project a translation hasn't been written for yet.
 
+import wisely_en from "../wisely.json";
+import wisely_id from "./id/wisely.json";
+import wisely_zh from "./zh/wisely.json";
+
 import HDB_en from "../HDB.json";
 import HDB_id from "./id/HDB.json";
 import HDB_zh from "./zh/HDB.json";
@@ -42,6 +46,7 @@ import workflow_agentic_id from "./id/agentic_risk_workflow.json";
 import workflow_agentic_zh from "./zh/agentic_risk_workflow.json";
 
 export const PROJECT_TRANSLATIONS = {
+  wisely: { en: wisely_en, id: wisely_id, zh: wisely_zh },
   agentic_risk: { en: agentic_en, id: agentic_id, zh: agentic_zh },
   hdb: { en: HDB_en, id: HDB_id, zh: HDB_zh },
   fraud_detection: { en: fraud_en, id: fraud_id, zh: fraud_zh },

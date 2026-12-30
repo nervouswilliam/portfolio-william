@@ -1,0 +1,201 @@
+{
+  "layout": "caseStudy",
+  "meta": {
+    "title": "Wisely",
+    "subtitle": "Warehouse, point-of-sale and CRM web app for small businesses",
+    "date": "2025"
+  },
+  "headline": "Moving Wisely to its own API made the business logic reviewable and testable",
+  "question": "How can a small-business app own its business logic instead of hiding it in a database dashboard?",
+  "answer": "The backend was rebuilt as a Node.js and Express API. Supabase now only hosts the database and files, and no page in the frontend had to change.",
+  "links": [
+    {
+      "label": "Visit wisely.id",
+      "url": "https://www.wisely.id"
+    },
+    {
+      "label": "Frontend code",
+      "url": "https://github.com/nervouswilliam/WISE/tree/master/frontend"
+    }
+  ],
+  "facts": [
+    {
+      "label": "My role",
+      "value": ""
+    },
+    {
+      "label": "What it does",
+      "value": "Inventory, suppliers, restock orders, checkout, customers, staff accounts, expenses, sales forecasting, Excel import and an AI chat assistant"
+    },
+    {
+      "label": "Tools",
+      "value": "React, MUI, Node.js, Express, Prisma, Zod, PostgreSQL (Supabase), Groq, Vercel"
+    },
+    {
+      "label": "Year",
+      "value": "2025"
+    }
+  ],
+  "metrics": [
+    {
+      "value": "0",
+      "label": "Frontend pages changed during the move"
+    },
+    {
+      "value": "16",
+      "label": "Data models in the new database schema"
+    },
+    {
+      "value": "7 days",
+      "label": "Of inactivity was enough to pause the old backend"
+    },
+    {
+      "value": "2",
+      "label": "Independent daily keep-alive jobs"
+    }
+  ],
+  "showcase": {
+    "title": "Architecture",
+    "blocks": [
+      {
+        "type": "imageCard",
+        "title": "How the pieces fit",
+        "src": "/projects/wisely_architecture.svg",
+        "alt": "The React frontend calls an Express API, which reads and writes PostgreSQL through Prisma and asks Groq for chat replies. The frontend stores images in Supabase Storage. Two daily jobs keep the database active.",
+        "caption": "All business data and sign-in go through the API. Only files go from the frontend to Supabase."
+      }
+    ]
+  },
+  "headings": {
+    "findings": "Decisions",
+    "recommendation": "Lessons"
+  },
+  "findings": [
+    {
+      "id": "problem",
+      "title": "The old design hid the logic and let the backend go to sleep",
+      "body": "The frontend called Supabase directly. The free tier paused the project after 7 days without requests, and the checkout logic lived only in the dashboard's SQL editor: outside git, unreviewed and untested.",
+      "soWhat": "Owning the backend was worth the friction of a rewrite."
+    },
+    {
+      "id": "checkout",
+      "title": "Checkout became a single all-or-nothing transaction",
+      "body": "One transaction records the sale and its items, reduces stock and raises a low-stock notification. If any step fails, all of it rolls back. Linking the customer moved inside, fixing a case where a sale saved without its customer.",
+      "soWhat": "The guarantee is now written down in code that can be reviewed."
+    },
+    {
+      "id": "access",
+      "title": "Role limits are enforced on the server",
+      "body": "Cashier and purchasing restrictions used to be hidden navigation links only. Server middleware now checks them, and each request looks up the user's role afresh instead of trusting one stored in the login token.",
+      "soWhat": "A direct request can no longer get around the interface."
+    },
+    {
+      "id": "frontend",
+      "title": "The frontend moved over without changing a page",
+      "body": "Each service file was rewritten to call the new API while returning exactly the same shape of data. SQL views were replaced with functions that build that same shape.",
+      "soWhat": "The risk of the migration stayed inside one layer."
+    },
+    {
+      "id": "assistant",
+      "title": "The AI assistant can answer, but it cannot act",
+      "body": "It has no tool calling. It sees only summarised business data with no customer details, which is marked as data rather than instructions, and message and reply lengths are capped. The design follows OWASP guidance on prompt injection.",
+      "soWhat": "A successful injection could produce a bad answer, not a changed record."
+    }
+  ],
+  "recommendation": [
+    "Keep a second keep-alive job: GitHub quietly disables scheduled workflows in inactive repositories, and this one had been off for about three weeks.",
+    "Test irreversible actions by running the same database logic inside a transaction that always rolls back.",
+    "Give a language model only the data it needs, and assume anything in the prompt could be extracted."
+  ],
+  "method": [
+    {
+      "heading": "Backend",
+      "body": "Express on Vercel serverless functions with Prisma and Zod validation, custom token sign-in with hashed passwords, and one error handler that returns clear client errors without stack traces."
+    },
+    {
+      "heading": "Data migration",
+      "body": "A script copied every table into a separate schema, keeping user IDs so existing links stayed valid. Migrated accounts set a new password at first sign-in."
+    },
+    {
+      "heading": "Verification",
+      "body": "Each endpoint was smoke-tested locally and after deployment, then each page was checked in a real browser."
+    }
+  ],
+  "limitations": [
+    "File storage still goes straight from the frontend to Supabase.",
+    "The AI assistant is not yet switched on in production, so its defences have been checked in code but not against the live model."
+  ],
+  "tables": [
+    {
+      "title": "Tech stack",
+      "headers": [
+        "Layer",
+        "Technology"
+      ],
+      "rows": [
+        [
+          "Frontend",
+          "React 19, Vite 7, MUI 7, React Router 7, Recharts, ExcelJS"
+        ],
+        [
+          "Backend API",
+          "Node.js, Express 4, Prisma 6, Zod"
+        ],
+        [
+          "Database",
+          "PostgreSQL (Supabase)"
+        ],
+        [
+          "Sign-in",
+          "JSON Web Tokens, bcryptjs"
+        ],
+        [
+          "File storage",
+          "Supabase Storage"
+        ],
+        [
+          "AI assistant",
+          "Groq (llama-3.3-70b-versatile)"
+        ],
+        [
+          "Scheduling",
+          "GitHub Actions, Vercel Cron"
+        ]
+      ]
+    },
+    {
+      "title": "Design decisions",
+      "headers": [
+        "Decision",
+        "Why"
+      ],
+      "rows": [
+        [
+          "Keep Postgres on Supabase, in a new schema",
+          "No second migration, and a clean split from the old tables"
+        ],
+        [
+          "Build sign-in in-house",
+          "Full ownership and one less free-tier dependency"
+        ],
+        [
+          "Never store the role in the token",
+          "A staff member's role can change at any time"
+        ],
+        [
+          "Keep the old data shapes",
+          "Pages could be moved without edits"
+        ],
+        [
+          "Drop unused functions",
+          "Less to build and maintain"
+        ],
+        [
+          "No tool calling for the assistant",
+          "Limits the damage of a prompt injection"
+        ]
+      ]
+    }
+  ],
+  "team": []
+}

@@ -1,0 +1,201 @@
+{
+  "layout": "caseStudy",
+  "meta": {
+    "title": "Wisely",
+    "subtitle": "Aplikasi web gudang, kasir, dan CRM untuk usaha kecil",
+    "date": "2025"
+  },
+  "headline": "Memindahkan Wisely ke API sendiri membuat logika bisnisnya bisa ditinjau dan diuji",
+  "question": "Bagaimana aplikasi usaha kecil bisa memegang sendiri logika bisnisnya, bukan menyembunyikannya di dasbor basis data?",
+  "answer": "Backend dibangun ulang sebagai API Node.js dan Express. Supabase kini hanya menampung basis data dan berkas, dan tidak ada halaman frontend yang perlu diubah.",
+  "links": [
+    {
+      "label": "Kunjungi wisely.id",
+      "url": "https://www.wisely.id"
+    },
+    {
+      "label": "Kode frontend",
+      "url": "https://github.com/nervouswilliam/WISE/tree/master/frontend"
+    }
+  ],
+  "facts": [
+    {
+      "label": "Peran saya",
+      "value": ""
+    },
+    {
+      "label": "Fungsinya",
+      "value": "Inventaris, pemasok, pesanan restok, kasir, pelanggan, akun staf, pengeluaran, prakiraan penjualan, impor Excel, dan asisten chat AI"
+    },
+    {
+      "label": "Alat",
+      "value": "React, MUI, Node.js, Express, Prisma, Zod, PostgreSQL (Supabase), Groq, Vercel"
+    },
+    {
+      "label": "Tahun",
+      "value": "2025"
+    }
+  ],
+  "metrics": [
+    {
+      "value": "0",
+      "label": "Halaman frontend yang diubah saat migrasi"
+    },
+    {
+      "value": "16",
+      "label": "Model data dalam skema basis data baru"
+    },
+    {
+      "value": "7 hari",
+      "label": "Tanpa aktivitas sudah cukup untuk menidurkan backend lama"
+    },
+    {
+      "value": "2",
+      "label": "Tugas harian terpisah agar basis data tetap aktif"
+    }
+  ],
+  "showcase": {
+    "title": "Arsitektur",
+    "blocks": [
+      {
+        "type": "imageCard",
+        "title": "Susunan komponennya",
+        "src": "/projects/wisely_architecture.svg",
+        "alt": "Frontend React memanggil API Express, yang membaca dan menulis PostgreSQL lewat Prisma serta meminta balasan chat dari Groq. Frontend menyimpan gambar di Supabase Storage. Dua tugas harian menjaga basis data tetap aktif.",
+        "caption": "Semua data bisnis dan login lewat API. Hanya berkas yang dikirim langsung dari frontend ke Supabase."
+      }
+    ]
+  },
+  "headings": {
+    "findings": "Keputusan",
+    "recommendation": "Pelajaran"
+  },
+  "findings": [
+    {
+      "id": "problem",
+      "title": "Desain lama menyembunyikan logika dan membiarkan backend tertidur",
+      "body": "Frontend memanggil Supabase secara langsung. Paket gratis menidurkan proyek setelah 7 hari tanpa permintaan, dan logika kasir hanya ada di editor SQL dasbor: di luar git, tanpa tinjauan dan tanpa uji.",
+      "soWhat": "Memiliki backend sendiri sepadan dengan repotnya menulis ulang."
+    },
+    {
+      "id": "checkout",
+      "title": "Proses kasir menjadi satu transaksi utuh",
+      "body": "Satu transaksi mencatat penjualan beserta itemnya, mengurangi stok, dan memberi notifikasi stok menipis. Jika satu langkah gagal, semuanya dibatalkan. Pencatatan pelanggan dipindah ke dalamnya, memperbaiki kasus penjualan tersimpan tanpa pelanggan.",
+      "soWhat": "Jaminannya kini tertulis dalam kode yang bisa ditinjau."
+    },
+    {
+      "id": "access",
+      "title": "Batasan peran diterapkan di server",
+      "body": "Pembatasan kasir dan pembelian dulu hanya berupa menu yang disembunyikan. Kini middleware server memeriksanya, dan setiap permintaan mengecek ulang peran pengguna, bukan memercayai peran di token login.",
+      "soWhat": "Permintaan langsung tidak lagi bisa melewati antarmuka."
+    },
+    {
+      "id": "frontend",
+      "title": "Frontend berpindah tanpa mengubah satu halaman pun",
+      "body": "Setiap berkas service ditulis ulang untuk memanggil API baru dengan bentuk data kembalian yang persis sama. SQL view diganti fungsi yang menyusun bentuk yang sama.",
+      "soWhat": "Risiko migrasi terbatas pada satu lapisan."
+    },
+    {
+      "id": "assistant",
+      "title": "Asisten AI bisa menjawab, tetapi tidak bisa bertindak",
+      "body": "Asisten ini tidak memiliki tool calling. Ia hanya melihat ringkasan data bisnis tanpa detail pelanggan, yang ditandai sebagai data dan bukan instruksi, serta panjang pesan dan balasan dibatasi. Desainnya mengikuti panduan OWASP tentang prompt injection.",
+      "soWhat": "Injeksi yang berhasil paling-paling menghasilkan jawaban buruk, bukan data yang berubah."
+    }
+  ],
+  "recommendation": [
+    "Siapkan tugas keep-alive kedua: GitHub diam-diam mematikan jadwal pada repositori yang tidak aktif, dan jadwal ini sempat mati sekitar tiga minggu.",
+    "Uji tindakan yang tak bisa dibatalkan dengan menjalankan logika yang sama di dalam transaksi yang selalu di-rollback.",
+    "Beri model bahasa hanya data yang diperlukan, dan anggap apa pun di prompt bisa bocor."
+  ],
+  "method": [
+    {
+      "heading": "Backend",
+      "body": "Express di fungsi serverless Vercel dengan Prisma dan validasi Zod, login token buatan sendiri dengan kata sandi ter-hash, dan satu penangan error yang memberi pesan jelas tanpa stack trace."
+    },
+    {
+      "heading": "Migrasi data",
+      "body": "Skrip menyalin semua tabel ke skema terpisah dengan mempertahankan ID pengguna agar relasi tetap valid. Akun hasil migrasi membuat kata sandi baru saat login pertama."
+    },
+    {
+      "heading": "Verifikasi",
+      "body": "Setiap endpoint diuji cepat secara lokal dan setelah deploy, lalu setiap halaman diperiksa di browser sungguhan."
+    }
+  ],
+  "limitations": [
+    "Penyimpanan berkas masih langsung dari frontend ke Supabase.",
+    "Asisten AI belum diaktifkan di produksi, sehingga pertahanannya baru diperiksa di kode, belum terhadap model sungguhan."
+  ],
+  "tables": [
+    {
+      "title": "Teknologi",
+      "headers": [
+        "Lapisan",
+        "Teknologi"
+      ],
+      "rows": [
+        [
+          "Frontend",
+          "React 19, Vite 7, MUI 7, React Router 7, Recharts, ExcelJS"
+        ],
+        [
+          "Backend API",
+          "Node.js, Express 4, Prisma 6, Zod"
+        ],
+        [
+          "Basis data",
+          "PostgreSQL (Supabase)"
+        ],
+        [
+          "Login",
+          "JSON Web Tokens, bcryptjs"
+        ],
+        [
+          "Penyimpanan berkas",
+          "Supabase Storage"
+        ],
+        [
+          "Asisten AI",
+          "Groq (llama-3.3-70b-versatile)"
+        ],
+        [
+          "Penjadwalan",
+          "GitHub Actions, Vercel Cron"
+        ]
+      ]
+    },
+    {
+      "title": "Keputusan desain",
+      "headers": [
+        "Keputusan",
+        "Alasan"
+      ],
+      "rows": [
+        [
+          "Tetap memakai Postgres di Supabase, dengan skema baru",
+          "Tidak perlu migrasi kedua, dan terpisah rapi dari tabel lama"
+        ],
+        [
+          "Membuat login sendiri",
+          "Kendali penuh dan satu ketergantungan paket gratis berkurang"
+        ],
+        [
+          "Tidak menyimpan peran di token",
+          "Peran staf bisa berubah kapan saja"
+        ],
+        [
+          "Mempertahankan bentuk data lama",
+          "Halaman bisa dipindah tanpa diubah"
+        ],
+        [
+          "Membuang fungsi yang tak dipakai",
+          "Lebih sedikit yang dibangun dan dirawat"
+        ],
+        [
+          "Asisten tanpa tool calling",
+          "Membatasi dampak prompt injection"
+        ]
+      ]
+    }
+  ],
+  "team": []
+}

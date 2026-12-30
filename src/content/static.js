@@ -26,7 +26,7 @@ const EDUCATION_META = [
 
 // slug, i18n key in locales (projects.items.<key>), detail registry key + route (if any)
 const PROJECT_META = [
-  { slug: "wisely", key: "wisely", date: "2025", image: "/projects/wisely.png", liveLink: "https://www.wisely.id", github: "https://github.com/nervouswilliam/WISE/tree/master/frontend", tech: ["react", "mui", "supabase"] },
+  { slug: "wisely", key: "wisely", date: "2025", image: "/projects/wisely.png", liveLink: "https://www.wisely.id", github: "https://github.com/nervouswilliam/WISE/tree/master/frontend", tech: ["react", "mui", "supabase"], detailKey: "wisely" },
   { slug: "dev4you", key: "dev4you", date: "2024", image: "/projects/Dev4You.png", github: "https://github.com/nervouswilliam/skripsi", tech: ["react", "mui", "nodejs", "postgres"] },
   { slug: "needwork", key: "needwork", date: "2025", image: "/projects/needworkapp.png", liveLink: "https://www.needworkapp.com", github: "https://github.com/nervouswilliam/needworkapp.com", tech: ["react", "mui"] },
   { slug: "cestwosin", key: "cestwosin", date: "2023", image: "/projects/CesTwoSkin.png", github: "https://github.com/nervouswilliam/cestwo_skin", tech: ["android", "java", "sqlite"] },
