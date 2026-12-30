@@ -123,7 +123,7 @@
   ],
   "limitations": [
     "File storage still goes straight from the frontend to Supabase.",
-    "The AI assistant is not yet switched on in production, so its defences have been checked in code but not against the live model."
+    "The defences around the AI assistant lower the risk of prompt injection but cannot rule it out."
   ],
   "tables": [
     {

@@ -123,7 +123,7 @@
   ],
   "limitations": [
     "Penyimpanan berkas masih langsung dari frontend ke Supabase.",
-    "Asisten AI belum diaktifkan di produksi, sehingga pertahanannya baru diperiksa di kode, belum terhadap model sungguhan."
+    "Pertahanan pada asisten AI menurunkan risiko prompt injection, tetapi tidak bisa menghilangkannya sepenuhnya."
   ],
   "tables": [
     {
