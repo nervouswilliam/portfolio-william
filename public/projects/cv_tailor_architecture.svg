@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 490" font-family="Arial, Helvetica, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 10 5 0 10z" fill="#556070"/>
+    </marker>
+  </defs>
+  <rect width="900" height="490" rx="12" fill="#ffffff"/>
+
+  <rect x="20" y="20" width="660" height="450" rx="14" fill="none" stroke="#8a94a3" stroke-width="1.5" stroke-dasharray="7 6"/>
+  <text x="40" y="48" fill="#556070" font-size="13">User's own computer</text>
+
+  <rect x="150" y="65" width="400" height="70" rx="10" fill="#eef5ff" stroke="#257de0" stroke-width="1.5"/>
+
+  <rect x="45" y="190" width="610" height="150" rx="10" fill="#f6f8fa" stroke="#8a94a3" stroke-width="1.5"/>
+  <g fill="#eef5ff" stroke="#257de0" stroke-width="1.5">
+    <rect x="65" y="250" width="135" height="70" rx="8"/>
+    <rect x="212" y="250" width="135" height="70" rx="8"/>
+    <rect x="359" y="250" width="135" height="70" rx="8"/>
+    <rect x="506" y="250" width="135" height="70" rx="8"/>
+  </g>
+
+  <rect x="150" y="395" width="400" height="60" rx="10" fill="#eefaf4" stroke="#1f9d6b" stroke-width="1.5"/>
+  <rect x="725" y="250" width="150" height="70" rx="10" fill="#eefaf4" stroke="#1f9d6b" stroke-width="1.5"/>
+
+  <g stroke="#556070" stroke-width="1.8" fill="none">
+    <path d="M350 137V188" marker-end="url(#a)" marker-start="url(#a)"/>
+    <path d="M350 342V393" marker-end="url(#a)"/>
+    <path d="M427 250V232H800V248" marker-end="url(#a)"/>
+  </g>
+
+  <g text-anchor="middle" fill="#14202f" font-size="17" font-weight="bold">
+    <text x="350" y="96">React interface in the browser</text>
+    <text x="350" y="222">Next.js server</text>
+    <text x="350" y="421">Local storage</text>
+    <text x="800" y="282">Claude</text>
+  </g>
+  <g text-anchor="middle" fill="#14202f" font-size="14" font-weight="bold">
+    <text x="132" y="280">API routes</text>
+    <text x="279" y="280">Job runner</text>
+    <text x="426" y="280">AI layer</text>
+    <text x="573" y="280">PDF service</text>
+  </g>
+  <g text-anchor="middle" fill="#556070" font-size="12">
+    <text x="350" y="119">dashboard, editor, queue, login encryption</text>
+    <text x="132" y="302">all features</text>
+    <text x="279" y="302">background queue</text>
+    <text x="426" y="302">validates output</text>
+    <text x="573" y="302">headless Chromium</text>
+    <text x="350" y="441">SQLite, attachments and PDFs</text>
+    <text x="800" y="304">external model</text>
+    <text x="745" y="222">HTTPS</text>
+  </g>
+</svg>
