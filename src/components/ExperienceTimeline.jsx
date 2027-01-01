@@ -6,19 +6,14 @@ import {
   TimelineConnector,
   TimelineContent,
   TimelineDot,
-  TimelineOppositeContent,
 } from "@mui/lab";
-import { Box, Typography, Paper, useMediaQuery } from "@mui/material";
+import { Box, Typography, Paper } from "@mui/material";
 import WorkIcon from "@mui/icons-material/Work";
 import { useTranslation } from "react-i18next";
 import { useLocalizedItems } from "../content/useContent";
 
 export default function ExperienceTimeline() {
   const { t } = useTranslation();
-  // Two columns don't fit on a phone: the overflow widened the whole page and pushed the
-  // fixed chat button and menu icon off screen. Narrow screens get one column instead.
-  // A plain query string: the public pages have no ThemeProvider, so the theme form throws.
-  const compact = useMediaQuery("(max-width:599.95px)", { noSsr: true });
   const { items } = useLocalizedItems("experience");
   const experiences = items.map((it) => ({ ...it.fields, description: it.fields.description || [] }));
 
@@ -40,66 +35,80 @@ export default function ExperienceTimeline() {
         {t("experience.heading")}
       </Typography>
 
+      {/* One column: the cards get the full width, however long their bullet lists are. */}
       <Timeline
-        position={compact ? "right" : "alternate"}
-        sx={compact ? { px: 0, "& .MuiTimelineItem-root::before": { display: "none" } } : undefined}
+        position="right"
+        sx={{ maxWidth: 960, mx: "auto", px: 0, "& .MuiTimelineItem-root::before": { display: "none" } }}
       >
         {experiences.map((exp, index) => (
           <TimelineItem key={index}>
-            {!compact && (
-              <TimelineOppositeContent
-                sx={{ m: "auto 0" }}
-                align="right"
-                variant="body2"
-                color="text.secondary"
-              >
-                {exp.period}
-              </TimelineOppositeContent>
-            )}
-
             <TimelineSeparator>
-              <TimelineDot color="primary">
-                <WorkIcon />
+              <TimelineDot color="primary" sx={{ p: { xs: 0.5, sm: 1 }, mt: 3 }}>
+                <WorkIcon sx={{ fontSize: { xs: 16, sm: 22 } }} />
               </TimelineDot>
               {index < experiences.length - 1 && <TimelineConnector />}
             </TimelineSeparator>
 
-            <TimelineContent sx={{ py: "12px", px: { xs: 1.5, sm: 2 }, minWidth: 0 }}>
+            <TimelineContent sx={{ py: "12px", pl: { xs: 1.5, sm: 3 }, pr: 0, minWidth: 0 }}>
               <Paper
-                elevation={3}
+                elevation={0}
                 sx={{
-                  p: { xs: 2, sm: 3 },
+                  p: { xs: 2, sm: 3.5 },
                   overflowWrap: "anywhere",
                   borderRadius: 3,
-                  transition: "transform 0.3s, box-shadow 0.3s",
+                  border: "1px solid rgba(10, 25, 47, 0.1)",
+                  boxShadow: "0 4px 18px rgba(10, 25, 47, 0.07)",
+                  transition: "box-shadow 0.3s, border-color 0.3s",
                   "&:hover": {
-                    transform: "translateY(-5px)",
-                    boxShadow: 6,
+                    borderColor: "primary.main",
+                    boxShadow: "0 8px 28px rgba(10, 25, 47, 0.12)",
                   },
                 }}
               >
-                {compact && (
-                  <Typography variant="body2" color="text.secondary" sx={{ mb: 0.5 }}>
+                {/* Title and company on the left, dates on the right; stacked on a phone. */}
+                <Box
+                  sx={{
+                    display: "flex",
+                    flexDirection: { xs: "column-reverse", sm: "row" },
+                    alignItems: "flex-start",
+                    justifyContent: "space-between",
+                    gap: { xs: 1, sm: 2 },
+                    pb: 2,
+                    borderBottom: "1px solid rgba(10, 25, 47, 0.08)",
+                  }}
+                >
+                  <Box sx={{ minWidth: 0 }}>
+                    <Typography variant="h6" component="h3" fontWeight="bold" sx={{ lineHeight: 1.35 }}>
+                      {exp.title}
+                    </Typography>
+                    <Typography variant="subtitle1" color="text.secondary" sx={{ mt: 0.5 }}>
+                      {[exp.company, exp.location].filter(Boolean).join(" · ")}
+                    </Typography>
+                  </Box>
+                  <Typography
+                    variant="body2"
+                    sx={{
+                      flexShrink: 0,
+                      px: 1.5,
+                      py: 0.5,
+                      borderRadius: 5,
+                      fontWeight: 600,
+                      color: "primary.dark",
+                      backgroundColor: "rgba(25, 118, 210, 0.08)",
+                    }}
+                  >
                     {exp.period}
                   </Typography>
-                )}
-
-                <Typography variant="h6" component="span" fontWeight="bold">
-                  {exp.title}
-                </Typography>
-
-                <Typography variant="subtitle1" color="text.secondary">
-                  {[exp.company, exp.location].filter(Boolean).join(" · ")}
-                </Typography>
+                </Box>
 
                 {/* Bullet point description */}
-                <Box component="ul" sx={{ mt: 2, pl: 3 }}>
+                <Box component="ul" sx={{ mt: 2, mb: 0, pl: 2.5, listStyleType: "disc", "& li::marker": { color: "primary.main" } }}>
                   {exp.description.map((point, i) => (
                     <Typography
                       key={i}
                       component="li"
                       variant="body1"
-                      sx={{ mb: 1 }}
+                      sx={{ mb: 1.25, pl: 0.5, lineHeight: 1.7, color: "#3d4756", "&:last-of-type": { mb: 0 } }}
                     >
                       {point}
                     </Typography>
