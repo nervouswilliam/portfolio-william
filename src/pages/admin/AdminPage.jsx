@@ -5,6 +5,7 @@ import { SECTION_IDS, SECTIONS } from "../../../api/_lib/sections.js";
 import { AuthProvider } from "../../auth/AuthProvider";
 import { useAuth } from "../../auth/AuthContext";
 import SectionManager from "../../admin/SectionManager";
+import CvPreview from "../../admin/CvPreview";
 
 function Centered({ children }) {
   return (
@@ -43,6 +44,7 @@ function Dashboard() {
         <Tabs value={section} onChange={(_, v) => setSection(v)} sx={{ mb: 3, borderBottom: 1, borderColor: "divider" }}>
           {SECTION_IDS.map((id) => <Tab key={id} value={id} label={SECTIONS[id].label} />)}
         </Tabs>
+        {section === "cv" && <CvPreview />}
         <SectionManager key={section} section={section} />
       </Container>
     </Box>

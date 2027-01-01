@@ -7,12 +7,13 @@
 import en from "../i18n/locales/en.json";
 import id from "../i18n/locales/id.json";
 import zh from "../i18n/locales/zh.json";
+import { CV_PROFILE } from "../cv/defaults.js";
 import { PROJECT_TRANSLATIONS } from "../JSON/i18n/registry";
 
 const LANGS = { id, zh };
 
 const EXPERIENCE_META = [
-  { slug: "essilor-luxottica-planning-intern", company: "Essilor Luxottica", period: "July 2026 - Present" },
+  { slug: "essilor-luxottica-planning-intern", company: "Essilor Luxottica", period: "July 2026 - December 2026" },
   { slug: "wisely-software-engineer", company: "Wisely", period: "February 2025 - November 2025" },
   { slug: "bca-backend-intern", company: "Bank Central Asia (BCA)", period: "April 2024 - February 2025" },
   { slug: "bca-frontend-intern", company: "Bank Central Asia (BCA)", period: "February 2024 – April 2024" },
@@ -89,7 +90,9 @@ const project = PROJECT_META.map(({ slug, key, detailKey, ...meta }, i) => {
   );
 });
 
-export const STATIC_ITEMS = { experience, education, project };
+const cv = [item("cv", "profile", 0, CV_PROFILE, {})];
+
+export const STATIC_ITEMS = { experience, education, project, cv };
 
 // Pins saved by visitors before slugs were cleaned up.
 export const LEGACY_PROJECT_IDS = { "HDB resale Value Drivers": "hdb-resale" };

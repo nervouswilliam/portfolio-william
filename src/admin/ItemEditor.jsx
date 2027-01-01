@@ -15,6 +15,7 @@ import {
   validateProjectDetail,
 } from "../../api/_lib/sections.js";
 import ProjectDetailComponent from "../components/ProjectDetailComponent";
+import { withCvDefaults } from "../cv/buildCv.js";
 import FieldInput from "./FieldInput";
 import { askClaude, removeDocuments, saveItem, uploadDocument, uploadImage } from "./contentApi";
 
@@ -28,7 +29,13 @@ export default function ItemEditor({ section, initial, initialDocs = [], initial
 
   const [slug, setSlug] = useState(initial.slug ?? "");
   const [published, setPublished] = useState(!!initial.published);
-  const [data, setData] = useState(initial.data ?? {});
+  // Existing entries show the CV wording they are currently using, so what you see is what prints.
+  const [data, setData] = useState(() => {
+    const start = { ...(initial.id ? withCvDefaults(section, initial.slug, initial.data) : initial.data) };
+    // Always saved, so an entry never falls back to the starting CV wording after you have edited it.
+    for (const f of def.fields) if (f.type === "boolean") start[f.key] ??= !!f.defaultOn;
+    return start;
+  });
   const [translations, setTranslations] = useState(initial.translations ?? {});
   const [tab, setTab] = useState("en");
   const [docs, setDocs] = useState(initialDocs);
@@ -81,8 +88,8 @@ export default function ItemEditor({ section, initial, initialDocs = [], initial
   };
 
   const tokens = (u) => (u ? ` (${u.input_tokens.toLocaleString()} in / ${u.output_tokens.toLocaleString()} out tokens)` : "");
-  const keepFields = () => Object.fromEntries(def.fields.filter((f) => (f.internal || f.type === "json") && data[f.key] !== undefined).map((f) => [f.key, data[f.key]]));
-  const plainFields = () => Object.fromEntries(fieldsOf(section, { json: false }).filter((f) => !isEmpty(data[f.key])).map((f) => [f.key, data[f.key]]));
+  const keepFields = () => Object.fromEntries(def.fields.filter((f) => (f.internal || f.manual || f.type === "json") && data[f.key] !== undefined).map((f) => [f.key, data[f.key]]));
+  const plainFields = () => Object.fromEntries(fieldsOf(section, { json: false }).filter((f) => !f.manual && !isEmpty(data[f.key])).map((f) => [f.key, data[f.key]]));
 
   // ---- Claude actions --------------------------------------------------------
   const attach = (e) => {
@@ -215,7 +222,7 @@ export default function ItemEditor({ section, initial, initialDocs = [], initial
           {isNew ? `New ${def.singular.toLowerCase()}` : `Edit ${def.singular.toLowerCase()}`}
           <Tabs value={tab} onChange={(_, v) => setTab(v)} sx={{ mt: 1 }}>
             <Tab value="en" label="English" />
-            {TARGET_LOCALES.map((l) => (
+            {fieldsOf(section, { translatableOnly: true }).length > 0 && TARGET_LOCALES.map((l) => (
               <Tab key={l} value={l} label={LOCALE_NAMES[l].split(" (")[0]} icon={translations[l] && Object.keys(translations[l]).length ? <Chip size="small" label="✓" color="success" /> : undefined} iconPosition="end" />
             ))}
           </Tabs>
@@ -237,7 +244,15 @@ export default function ItemEditor({ section, initial, initialDocs = [], initial
                   helperText={isNew ? "Lowercase letters, numbers and hyphens. Can't be changed later." : "Fixed after creation."}
                   error={isNew && !!slug && !SLUG_RE.test(slug)}
                 />
-                {editableFields.map(renderField)}
+                {editableFields.filter((f) => !f.manual).map(renderField)}
+                {editableFields.some((f) => f.manual) && (
+                  <Paper variant="outlined" sx={{ p: 2 }}>
+                    <Stack spacing={2}>
+                      <Typography variant="subtitle2">On your CV (English only)</Typography>
+                      {editableFields.filter((f) => f.manual).map(renderField)}
+                    </Stack>
+                  </Paper>
+                )}
                 <FormControlLabel control={<Switch checked={published} onChange={(e) => { touch(); setPublished(e.target.checked); }} />} label={published ? "Published (visible on the public site)" : "Draft (hidden from the public site)"} />
 
                 <Paper variant="outlined" sx={{ p: 2 }}>

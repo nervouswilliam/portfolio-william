@@ -6,6 +6,7 @@
     "education": "Education",
     "contact": "Contact",
     "downloadCV": "Download CV",
+    "preparingCV": "Preparing CV…",
     "language": "Language"
   },
   "hero": {
@@ -22,8 +23,11 @@
         "location": "Singapore",
         "title": "Regional Business Planning and Analyst Intern, South East Asia and Korea",
         "description": [
-          "Developed Forecasting Model for South East Asia and Korea Region using Excel",
-          "Created Dashboard for Business Planning and Analysis using Power BI"
+          "Diagnosed a wearables double-counting error during weekly Net Sales and orders/shipment trend analysis across 9 markets, partnering with country managers and commercial teams to validate findings; the adopted fix evolved into a standardized reporting framework for process owners",
+          "Produced monthly SKU bestseller demand-planning reports and new-launch volume forecasts (e.g., Meta Ray-Bans) by benchmarking comparable product performance, informing supply allocation and factory-planning decisions across 9 markets",
+          "Tracked average daily sales trends to anticipate demand shifts and strengthen allocation planning; built a custom back-order report for the Regional Director that improved order-fulfilment visibility and KPI attainment",
+          "Presented weekly, monthly and quarterly performance insights to the Director and country managers via PowerPoint decks and live Power BI walkthroughs, iterating design based on stakeholder feedback",
+          "Extended a multi-line Power BI reporting platform (Frames, Lens, Instruments) with cross-table data models and DAX measures, cutting regional dashboard cold-refresh time from 20 to 10 minutes"
         ]
       },
       {

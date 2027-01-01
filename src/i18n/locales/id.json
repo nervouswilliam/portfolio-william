@@ -6,6 +6,7 @@
     "education": "Pendidikan",
     "contact": "Kontak",
     "downloadCV": "Unduh CV",
+    "preparingCV": "Menyiapkan CV…",
     "language": "Bahasa"
   },
   "hero": {
@@ -22,8 +23,11 @@
         "location": "Singapura",
         "title": "Magang Perencanaan Bisnis Regional dan Analis, Asia Tenggara dan Korea",
         "description": [
-          "Mengembangkan model peramalan (forecasting) untuk wilayah Asia Tenggara dan Korea menggunakan Excel",
-          "Membuat dashboard untuk perencanaan dan analisis bisnis menggunakan Power BI"
+          "Mendiagnosis kesalahan penghitungan ganda pada produk wearables saat menganalisis tren mingguan Net Sales serta pesanan/pengiriman di 9 pasar, bekerja sama dengan country manager dan tim komersial untuk memvalidasi temuan; perbaikan yang diadopsi berkembang menjadi kerangka pelaporan standar bagi para pemilik proses",
+          "Menyusun laporan bulanan perencanaan permintaan untuk SKU terlaris serta perkiraan volume peluncuran produk baru (mis. Meta Ray-Bans) dengan membandingkan kinerja produk sejenis, sebagai dasar keputusan alokasi pasokan dan perencanaan pabrik di 9 pasar",
+          "Memantau tren rata-rata penjualan harian untuk mengantisipasi perubahan permintaan dan memperkuat perencanaan alokasi; membuat laporan back-order khusus bagi Regional Director yang meningkatkan visibilitas pemenuhan pesanan dan pencapaian KPI",
+          "Mempresentasikan wawasan kinerja mingguan, bulanan, dan kuartalan kepada Director dan country manager melalui presentasi PowerPoint dan demonstrasi langsung di Power BI, serta menyempurnakan desain berdasarkan masukan pemangku kepentingan",
+          "Memperluas platform pelaporan Power BI multi-lini (Frames, Lens, Instruments) dengan model data lintas tabel dan DAX measure, memangkas waktu cold refresh dashboard regional dari 20 menjadi 10 menit"
         ]
       },
       {

@@ -1,5 +1,5 @@
 import React, { useRef, useState } from "react";
-import { Autocomplete, Box, Button, Chip, TextField } from "@mui/material";
+import { Autocomplete, Box, Button, Chip, FormControlLabel, Switch, TextField } from "@mui/material";
 import UploadIcon from "@mui/icons-material/Upload";
 import { validateProjectDetail } from "../../api/_lib/sections.js";
 
@@ -100,6 +100,8 @@ function ImageField({ field, value, onChange, onUploadImage, disabled }) {
 // value shape per type: text/url/longtext/image = string, list/tags = string[], json = object
 export default function FieldInput({ field, value, onChange, placeholder, onValidity, onUploadImage, disabled }) {
   switch (field.type) {
+    case "boolean":
+      return <FormControlLabel label={field.label} control={<Switch checked={value ?? !!field.defaultOn} onChange={(e) => onChange(e.target.checked)} disabled={disabled} />} />;
     case "longtext":
       return (
         <TextField fullWidth multiline minRows={3} label={field.label} value={value ?? ""} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} helperText={field.help} disabled={disabled} required={field.required} />

@@ -31,6 +31,26 @@ export default function Navbar() {
     handleClose();
   };
 
+  // The CV is built from the latest content when asked for. The stored PDF is the
+  // fallback, and what "open in new tab" still gets.
+  const [cvBusy, setCvBusy] = useState(false);
+  const handleCv = async (e) => {
+    if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault();
+    if (cvBusy) return;
+    setCvBusy(true);
+    try {
+      const { downloadCv } = await import("../cv/generate");
+      await downloadCv();
+    } catch (error) {
+      console.error("Could not build the CV", error);
+      window.location.assign("/CV_WILLIAM.pdf");
+    } finally {
+      setCvBusy(false);
+      handleClose();
+    }
+  };
+
   const scrollToSection = (id) => {
     document.getElementById(id).scrollIntoView({ behavior: "smooth" });
     handleClose();
@@ -96,8 +116,9 @@ export default function Navbar() {
             }}
             href="/CV_WILLIAM.pdf"
             target="_blank"
+            onClick={handleCv}
           >
-            {t("nav.downloadCV")}
+            {t(cvBusy ? "nav.preparingCV" : "nav.downloadCV")}
           </Button>
 
           <IconButton
@@ -150,6 +171,7 @@ export default function Navbar() {
               <Button
                 href="/CV_WILLIAM.pdf"
                 target="_blank"
+                onClick={handleCv}
                 fullWidth
                 sx={{
                   color: "#64ffda",
@@ -160,7 +182,7 @@ export default function Navbar() {
                   },
                 }}
               >
-                {t("nav.downloadCV")}
+                {t(cvBusy ? "nav.preparingCV" : "nav.downloadCV")}
               </Button>
             </MenuItem>
           </Menu>
