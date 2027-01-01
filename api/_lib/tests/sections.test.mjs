@@ -47,7 +47,7 @@ test("project field scope excludes the details page; detail scope is only the de
 });
 
 test("translate schemas only contain translatable fields", () => {
-  assert.deepEqual(Object.keys(buildTranslateSchema("experience", "fields").properties.fields.properties).sort(), ["description", "title"]);
+  assert.deepEqual(Object.keys(buildTranslateSchema("experience", "fields").properties.fields.properties).sort(), ["description", "location", "title"]);
   assert.deepEqual(Object.keys(buildTranslateSchema("project", "fields").properties.fields.properties).sort(), ["description", "title"]);
 });
 

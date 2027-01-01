@@ -19,6 +19,7 @@
     "heading": "工作经历",
     "items": [
       {
+        "location": "新加坡",
         "title": "东南亚及韩国区域业务规划与分析实习生",
         "description": [
           "使用 Excel 为东南亚及韩国区域制定预测模型",
@@ -26,6 +27,7 @@
         ]
       },
       {
+        "location": "印度尼西亚",
         "title": "软件工程师",
         "description": [
           "使用 React JS 设计并实现 Web 应用程序",
@@ -37,6 +39,7 @@
         ]
       },
       {
+        "location": "印度尼西亚雅加达",
         "title": "后端工程师实习生",
         "description": [
           "使用 Spring Boot 3 设计并实现后端系统",
@@ -48,6 +51,7 @@
         ]
       },
       {
+        "location": "印度尼西亚雅加达",
         "title": "前端工程师实习生",
         "description": [
           "使用 Angular JS 框架结合 Bootstrap 3 设计并实现网站应用",
@@ -56,6 +60,7 @@
         ]
       },
       {
+        "location": "印度尼西亚",
         "title": "软件工程师",
         "description": [
           "通过基于项目的合作方式，促进应用开发者与非营利组织之间的协作。",

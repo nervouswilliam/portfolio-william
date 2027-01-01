@@ -19,6 +19,7 @@
     "heading": "Pengalaman Kerja",
     "items": [
       {
+        "location": "Singapura",
         "title": "Magang Perencanaan Bisnis Regional dan Analis, Asia Tenggara dan Korea",
         "description": [
           "Mengembangkan model peramalan (forecasting) untuk wilayah Asia Tenggara dan Korea menggunakan Excel",
@@ -26,6 +27,7 @@
         ]
       },
       {
+        "location": "Indonesia",
         "title": "Software Engineer",
         "description": [
           "Merancang dan mengimplementasikan aplikasi web menggunakan React JS",
@@ -37,6 +39,7 @@
         ]
       },
       {
+        "location": "Jakarta, Indonesia",
         "title": "Magang Backend Engineer",
         "description": [
           "Merancang dan mengimplementasikan backend menggunakan Spring Boot versi 3",
@@ -48,6 +51,7 @@
         ]
       },
       {
+        "location": "Jakarta, Indonesia",
         "title": "Magang Frontend Engineer",
         "description": [
           "Merancang dan mengimplementasikan aplikasi website menggunakan framework Angular JS dengan Bootstrap versi 3",
@@ -56,6 +60,7 @@
         ]
       },
       {
+        "location": "Indonesia",
         "title": "Software Engineer",
         "description": [
           "Memfasilitasi kolaborasi antara pengembang aplikasi dan organisasi nirlaba melalui keterlibatan berbasis proyek.",

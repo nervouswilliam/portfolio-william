@@ -54,13 +54,14 @@ export const SECTIONS = {
     label: "Experience",
     singular: "Experience entry",
     titleField: "title",
-    listFields: ["company", "period"],
+    listFields: ["company", "location", "period"],
     guidance:
-      "One work-experience entry for a timeline. `title` is the job title, `company` the employer, `period` a human-readable range such as \"July 2026 - Present\". " +
+      "One work-experience entry for a timeline. `title` is the job title, `company` the employer, `location` the city and/or country of the job (empty if the materials do not say), `period` a human-readable range such as \"July 2026 - Present\". " +
       "`description` is a list of concise, past-tense bullet points that start with an action verb (present tense only for a current role). Include only what the materials support.",
     fields: [
       { key: "title", label: "Job title", type: "text", translatable: true, required: true },
       { key: "company", label: "Company", type: "text", required: true },
+      { key: "location", label: "Location", type: "text", translatable: true, help: 'City and/or country, e.g. "Jakarta, Indonesia". Shown next to the company.' },
       { key: "period", label: "Period", type: "text", required: true, help: 'e.g. "February 2025 - November 2025"' },
       { key: "description", label: "Highlights", type: "list", translatable: true, help: "One bullet per line." },
     ],

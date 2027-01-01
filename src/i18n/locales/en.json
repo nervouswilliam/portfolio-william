@@ -19,6 +19,7 @@
     "heading": "Work Experience",
     "items": [
       {
+        "location": "Singapore",
         "title": "Regional Business Planning and Analyst Intern, South East Asia and Korea",
         "description": [
           "Developed Forecasting Model for South East Asia and Korea Region using Excel",
@@ -26,6 +27,7 @@
         ]
       },
       {
+        "location": "Indonesia",
         "title": "Software Engineer",
         "description": [
           "Designed and Implemented Web Application using React JS",
@@ -37,6 +39,7 @@
         ]
       },
       {
+        "location": "Jakarta, Indonesia",
         "title": "Backend Engineer Intern",
         "description": [
           "Designed and implemented backend using spring boot version 3",
@@ -48,6 +51,7 @@
         ]
       },
       {
+        "location": "Jakarta, Indonesia",
         "title": "Frontend Engineer Intern",
         "description": [
           "Designed and Implemented website application using Angular JS framework with bootstrap version 3",
@@ -56,6 +60,7 @@
         ]
       },
       {
+        "location": "Indonesia",
         "title": "Software Engineer",
         "description": [
           "Facilitated Collaboration between application developers and non profit organization by creating for project based engagement.",

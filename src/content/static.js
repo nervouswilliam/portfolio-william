@@ -54,11 +54,16 @@ function overlays(pick) {
   return Object.fromEntries(Object.entries(LANGS).map(([lang, res]) => [lang, pick(res, lang)]));
 }
 
+const experienceText = (res, i) => {
+  const { title, description, location } = res.experience.items[i];
+  return { title, description, ...(location ? { location } : {}) };
+};
+
 const experience = EXPERIENCE_META.map(({ slug, ...meta }, i) =>
   item(
     "experience", slug, i * 10,
-    { ...meta, title: en.experience.items[i].title, description: en.experience.items[i].description },
-    overlays((res) => ({ title: res.experience.items[i].title, description: res.experience.items[i].description }))
+    { ...meta, ...experienceText(en, i) },
+    overlays((res) => experienceText(res, i))
   )
 );
 

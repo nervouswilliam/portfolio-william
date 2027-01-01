@@ -89,7 +89,7 @@ export default function ExperienceTimeline() {
                 </Typography>
 
                 <Typography variant="subtitle1" color="text.secondary">
-                  {exp.company}
+                  {[exp.company, exp.location].filter(Boolean).join(" · ")}
                 </Typography>
 
                 {/* Bullet point description */}
